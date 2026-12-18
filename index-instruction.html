@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Long Name Prompts™ — Give Your Bot Army a Mirror (Beta 1.1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0e11;
+      --surface: #14161a;
+      --surface-2: #1b1e24;
+      --surface-3: #22262f;
+      --border: #23262e;
+      --border-strong: #343946;
+      --text: #f3f4f6;
+      --text-soft: #d1d5db;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --amber: #e5a93c;
+      --amber-bright: #f5c35e;
+      --amber-soft: rgba(229, 169, 60, 0.14);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.12);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.12);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.13);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.12);
+      --coral: #f87171;
+      --coral-soft: rgba(248, 113, 113, 0.14);
+      --serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: var(--amber-bright); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(13, 14, 17, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 12px rgba(229, 169, 60, 0.7);
+    }
+    .beta-pill {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber-bright);
+      border: 1px solid rgba(229, 169, 60, 0.35);
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active {
+      background: var(--amber);
+      color: #111215;
+      box-shadow: 0 2px 12px rgba(229, 169, 60, 0.35);
+    }
+
+    .chapter-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.82rem;
+    }
+    .chapter-nav a { color: var(--text-muted); font-weight: 500; }
+    .chapter-nav a:hover { color: var(--text); text-decoration: none; }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .hero {
+      position: relative;
+      min-height: 580px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 48%, rgba(229, 169, 60, 0.08) 0%, rgba(13, 14, 17, 0) 62%),
+        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.06) 0%, rgba(13, 14, 17, 0) 45%),
+        linear-gradient(180deg, #0b0c0f 0%, #101217 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px 72px;
+    }
+    .bubble-stage { position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; }
+    .bubble-node {
+      pointer-events: auto;
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(35,38,46,0.95));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.06);
+      cursor: pointer;
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+      will-change: transform;
+      user-select: none;
+    }
+    .bubble-node img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      pointer-events: none;
+      display: block;
+    }
+    .bubble-node:hover,
+    .bubble-node.is-focused {
+      z-index: 12;
+      box-shadow: 0 0 0 3px var(--amber), 0 18px 42px rgba(0, 0, 0, 0.8), 0 0 28px rgba(229, 169, 60, 0.4);
+    }
+
+    .bubble-tooltip {
+      position: absolute;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -8px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      background: rgba(20, 22, 26, 0.96);
+      border: 1px solid rgba(229, 169, 60, 0.45);
+      border-radius: 12px;
+      padding: 10px 14px;
+      max-width: 260px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+    }
+    .bubble-tooltip.visible { opacity: 1; transform: translate(-50%, 0); }
+    .bubble-tooltip strong { display: block; font-size: 0.86rem; color: var(--amber-bright); margin-bottom: 3px; }
+    .bubble-tooltip span { display: block; font-size: 0.78rem; color: var(--text-soft); line-height: 1.45; }
+
+    .hero-scrim {
+      position: relative;
+      z-index: 6;
+      max-width: 820px;
+      width: 100%;
+      text-align: center;
+      padding: 36px 34px;
+      border-radius: 24px;
+      background: radial-gradient(ellipse at center, rgba(13, 14, 17, 0.90) 0%, rgba(13, 14, 17, 0.80) 68%, rgba(13, 14, 17, 0.58) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+    .spark-quotes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; }
+    .spark-pill {
+      font-size: 0.8rem;
+      color: var(--amber-bright);
+      background: rgba(229, 169, 60, 0.11);
+      border: 1px solid rgba(229, 169, 60, 0.3);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-style: italic;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.3rem, 5vw, 3.7rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      color: #ffffff;
+    }
+    .hero h1 em { color: var(--amber-bright); font-style: italic; }
+    .hero-sub {
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
+      color: var(--text-soft);
+      max-width: 640px;
+      margin: 0 auto 26px;
+      line-height: 1.6;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .motion-toggle {
+      position: absolute;
+      right: 18px;
+      bottom: 16px;
+      z-index: 15;
+      background: rgba(20, 22, 26, 0.84);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .motion-toggle:hover { color: var(--text); border-color: var(--amber); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--amber);
+      color: #111215;
+      box-shadow: 0 6px 20px rgba(229, 169, 60, 0.28);
+    }
+    .btn-primary:hover { background: var(--amber-bright); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { border-color: var(--amber); color: var(--amber-bright); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-soft);
+      border-color: var(--border);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+    .btn-ghost:hover { border-color: var(--amber); color: var(--amber-bright); }
+
+    .book-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 96px; }
+    .chapter { padding: 76px 0; border-bottom: 1px solid var(--border); }
+    .chapter:last-child { border-bottom: 0; }
+    .chapter-kicker {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chapter-kicker::before { content: ""; width: 24px; height: 1px; background: var(--amber); opacity: 0.7; }
+    .chapter h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      color: #ffffff;
+    }
+    .chapter-lead { font-size: 1.06rem; color: var(--text-soft); max-width: 760px; margin: 0 0 34px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 960px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 700px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .chapter-nav { display: none; }
+      .hero-scrim { padding: 26px 20px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+
+    .lever-card { display: flex; flex-direction: column; gap: 14px; }
+    .lever-tag {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .lever-tag.history { background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(45,212,191,0.3); }
+    .lever-tag.lens { background: var(--violet-soft); color: var(--violet); border: 1px solid rgba(167,139,250,0.3); }
+    .lever-card h3 { font-family: var(--serif); font-size: 1.48rem; font-weight: 500; margin: 0; color: #fff; }
+    .mini-avatars { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .mini-avatars img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border-strong);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+      cursor: zoom-in;
+    }
+
+    .quote-slab {
+      background: linear-gradient(135deg, rgba(229, 169, 60, 0.08), rgba(20, 22, 26, 0.96));
+      border: 1px solid rgba(229, 169, 60, 0.3);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      margin-bottom: 28px;
+    }
+    .quote-slab .meta {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--amber-bright);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .quote-slab blockquote { margin: 0; font-family: var(--serif); font-size: 1.32rem; line-height: 1.5; color: #ffffff; }
+    .quote-slab .footnote { margin-top: 12px; font-size: 0.86rem; color: var(--text-muted); }
+
+    .rationale-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin: 24px 0;
+    }
+    .rationale-box.amber { border-left-color: var(--amber); }
+    .rationale-box.violet { border-left-color: var(--violet); }
+    .rationale-title {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--teal);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .rationale-box.amber .rationale-title { color: var(--amber-bright); }
+    .rationale-box.violet .rationale-title { color: var(--violet); }
+    .rationale-box p { margin: 0; color: var(--text-soft); font-size: 0.95rem; }
+
+    .day12-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .day12-card:hover { transform: translateY(-2px); border-color: var(--amber); }
+    .day12-img-wrap { aspect-ratio: 4 / 3; background: #090a0d; overflow: hidden; cursor: zoom-in; }
+    .day12-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+    .day12-card:hover .day12-img-wrap img { transform: scale(1.03); }
+    .day12-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .day12-head { display: flex; align-items: center; gap: 12px; }
+    .day12-head img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-strong); flex-shrink: 0; }
+    .day12-head h3 { margin: 0; font-size: 1.02rem; color: #fff; }
+    .day12-head small { display: block; font-family: var(--mono); font-size: 0.72rem; color: var(--amber-bright); }
+    .day12-prompt-chip {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+    .day12-body p { margin: 0; font-size: 0.9rem; color: var(--text-soft); }
+
+    .steps-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 760px) { .steps-row { grid-template-columns: 1fr; } }
+    .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 18px; }
+    .step-num { font-family: var(--mono); font-size: 0.74rem; color: var(--amber-bright); margin-bottom: 6px; }
+    .step-card h4 { margin: 0 0 6px; font-size: 1rem; color: #fff; }
+    .step-card p { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+
+    .prompt-copy-box {
+      background: #090a0d;
+      border: 1px solid rgba(229, 169, 60, 0.35);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .prompt-copy-box code { font-family: var(--mono); font-size: 0.9rem; color: #fff; flex: 1; min-width: 240px; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 22px; }
+    .filter-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .filter-pill:hover { color: var(--text); border-color: var(--border-strong); }
+    .filter-pill.active { background: var(--amber); color: #111215; border-color: var(--amber); }
+
+    .crew-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 960px) { .crew-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .crew-grid { grid-template-columns: 1fr; } }
+
+    .bot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .bot-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+    .bot-card-top { display: flex; align-items: center; gap: 14px; }
+    .bot-avatar-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(145deg, rgba(229,169,60,0.45), rgba(35,38,46,0.9));
+      flex-shrink: 0;
+      cursor: zoom-in;
+    }
+    .bot-avatar-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .bot-meta h3 { margin: 0 0 4px; font-size: 1rem; color: #fff; line-height: 1.25; }
+    .bot-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .bot-badge.lens { background: var(--violet-soft); color: var(--violet); }
+    .bot-badge.history { background: var(--teal-soft); color: var(--teal); }
+    .bot-badge.twins { background: var(--amber-soft); color: var(--amber-bright); }
+    .bot-frame { font-size: 0.87rem; color: var(--text-soft); margin: 0; }
+    .bot-why { font-size: 0.84rem; color: var(--text-muted); margin: 0; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .bot-why strong { color: var(--text-soft); }
+
+    .twins-compare { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 14px; }
+    .twins-pair { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .twins-pair img { width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 2px solid var(--amber); cursor: zoom-in; }
+
+    .anatomy-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; margin-bottom: 30px; }
+    .anatomy-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      background: #090a0d;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+    .seg { padding: 3px 9px; border-radius: 6px; font-weight: 500; }
+    .seg-1 { background: var(--amber-soft); color: var(--amber-bright); border: 1px solid rgba(229,169,60,0.35); }
+    .seg-2 { background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(45,212,191,0.35); }
+    .seg-3 { background: var(--violet-soft); color: var(--violet); border: 1px solid rgba(167,139,250,0.35); }
+    .seg-4 { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(52,211,153,0.35); }
+    .seg-pipe { color: var(--text-dim); font-weight: 700; }
+
+    .anatomy-legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 820px) { .anatomy-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .anatomy-legend { grid-template-columns: 1fr; } }
+    .legend-item h4 { margin: 0 0 4px; font-size: 0.86rem; font-family: var(--mono); }
+    .legend-item p { margin: 0; font-size: 0.82rem; color: var(--text-muted); }
+
+    .use-card h3 { margin: 0 0 8px; font-size: 1.04rem; color: #fff; }
+    .use-card p { margin: 0 0 12px; font-size: 0.88rem; color: var(--text-muted); }
+    .use-example {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      background: #090a0d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      line-height: 1.45;
+    }
+
+    .builder-shell {
+      margin-top: 38px;
+      background: linear-gradient(180deg, #161920 0%, #12141a 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+    .builder-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    .builder-header h3 { font-family: var(--serif); font-size: 1.75rem; font-weight: 500; margin: 0 0 4px; color: #fff; }
+    .char-meter-wrap { min-width: 210px; background: #090a0d; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+    .char-meter-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.8rem; margin-bottom: 6px; }
+    .char-bar-track { height: 6px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+    .char-bar-fill { height: 100%; width: 0%; background: var(--emerald); transition: width 0.15s ease, background 0.15s ease; }
+
+    .preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+    .preset-label { font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); text-transform: uppercase; margin-right: 4px; }
+    .preset-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--amber); color: var(--amber-bright); }
+
+    .slot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 720px) { .slot-grid { grid-template-columns: 1fr; } }
+    .slot-field label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.76rem; margin-bottom: 6px; font-weight: 600; }
+    .slot-field input {
+      width: 100%;
+      background: #090a0d;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: #fff;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .slot-field input:focus { border-color: var(--amber); }
+
+    .assembled-preview {
+      background: #090a0d;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: #fff;
+      min-height: 64px;
+      word-break: break-word;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+    .builder-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .bouncer-panel {
+      margin-top: 26px;
+      border-radius: 16px;
+      border: 1px solid rgba(229, 169, 60, 0.38);
+      background: linear-gradient(135deg, rgba(229, 169, 60, 0.08), rgba(17, 19, 24, 0.96));
+      padding: 22px 24px;
+    }
+    .bouncer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .bouncer-badge {
+      display: inline-flex;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber-bright);
+      border: 1px solid rgba(229, 169, 60, 0.4);
+      margin-bottom: 8px;
+    }
+    .bouncer-head h4 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.4rem; font-weight: 500; color: #fff; }
+    .bouncer-head p { margin: 0; font-size: 0.9rem; color: var(--text-soft); max-width: 650px; }
+
+    .pro-forge-area { display: none; margin-top: 22px; padding-top: 20px; border-top: 1px solid rgba(229, 169, 60, 0.25); }
+    .pro-forge-area.unlocked { display: block; }
+
+    .bank-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 760px) { .bank-grid { grid-template-columns: 1fr; } }
+    .bank-card { background: rgba(9, 10, 13, 0.75); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .bank-card label { display: block; font-family: var(--mono); font-size: 0.74rem; color: var(--amber-bright); margin-bottom: 8px; text-transform: uppercase; }
+    .bank-card select { width: 100%; background: var(--surface-2); color: #fff; border: 1px solid var(--border-strong); border-radius: 8px; padding: 9px 10px; font-family: var(--sans); font-size: 0.86rem; }
+
+    .squad-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    @media (max-width: 820px) { .squad-grid { grid-template-columns: 1fr; } }
+    .squad-card { background: rgba(9, 10, 13, 0.75); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .squad-card h5 { margin: 0; font-size: 0.96rem; color: #fff; }
+    .squad-card p { margin: 0; font-size: 0.82rem; color: var(--text-muted); flex: 1; }
+
+    .kit-preview {
+      margin-top: 16px;
+      background: #090a0d;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      white-space: pre-wrap;
+      line-height: 1.55;
+      display: none;
+    }
+    .kit-preview.visible { display: block; }
+
+    .loop-cta {
+      background: radial-gradient(circle at 20% 50%, rgba(229, 169, 60, 0.14), rgba(20, 22, 26, 0.98) 60%);
+      border: 1px solid rgba(229, 169, 60, 0.35);
+      border-radius: 22px;
+      padding: 36px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .loop-left { display: flex; align-items: center; gap: 22px; flex: 1; min-width: 280px; }
+    .loop-left img { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 2px solid var(--amber); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); flex-shrink: 0; }
+    .loop-left h2 { font-family: var(--serif); font-size: 1.9rem; margin: 0 0 8px; color: #fff; }
+    .loop-left p { margin: 0; color: var(--text-soft); max-width: 580px; }
+
+    .spec-wrap { max-width: 1040px; margin: 0 auto; padding: 48px 24px 96px; }
+    .spec-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .spec-header h1 { font-family: var(--serif); font-size: 2.3rem; font-weight: 500; margin: 0 0 6px; color: #fff; }
+    .token-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; }
+    @media (max-width: 760px) { .token-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .swatch { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+    .swatch-chip { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0; }
+    .swatch strong { display: block; font-size: 0.8rem; color: #fff; }
+    .swatch code { font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); }
+
+    .spec-code-block {
+      background: #090a0d;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 20px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      white-space: pre-wrap;
+      line-height: 1.6;
+      max-height: 620px;
+      overflow-y: auto;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      background: rgba(7, 8, 10, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner { max-width: 820px; width: 100%; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-lg); }
+    .lightbox-inner img { width: 100%; max-height: 70vh; object-fit: contain; background: #090a0d; }
+    .lightbox-cap { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .lightbox-cap strong { display: block; color: #fff; font-size: 1rem; }
+    .lightbox-cap span { display: block; color: var(--text-muted); font-size: 0.86rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 120;
+      background: var(--amber);
+      color: #111215;
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 11px 18px;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 24px; text-align: center; color: var(--text-dim); font-size: 0.82rem; }
+    /* ===== Beta 1.1 · 1-of-12 Historical Journey Views ===== */
+    .bot-journey-btn { margin-top: 14px; width: 100%; justify-content: center; font-size: 0.84rem; }
+    .journey-view { position: fixed; inset: 0; z-index: 140; display: none; overflow-y: auto; background: rgba(9, 10, 13, 0.97); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .journey-view.open { display: block; }
+    .journey-shell { max-width: 1080px; margin: 0 auto; padding: 18px 22px 60px; }
+    .journey-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 26px; background: rgba(20, 22, 26, 0.94); border: 1px solid var(--border); border-radius: 14px; backdrop-filter: blur(12px); }
+    .journey-bar.bottom { position: static; margin: 40px 0 0; }
+    .journey-bar .jb-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .journey-counter { font-family: var(--mono); font-size: 0.92rem; color: var(--amber-bright); letter-spacing: 0.08em; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 999px; }
+    .journey-bar .btn { padding: 8px 14px; font-size: 0.84rem; }
+    .journey-cover { display: grid; grid-template-columns: minmax(260px, 420px) 1fr; gap: 34px; align-items: start; }
+    .journey-plate { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; padding: 12px; box-shadow: var(--shadow-md); }
+    .journey-plate img { width: 100%; border-radius: 12px; cursor: zoom-in; display: block; background: #090a0d; }
+    .journey-plate figcaption { font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); text-align: center; margin-top: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .journey-kicker { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber-bright); margin-bottom: 8px; }
+    .journey-title { font-family: var(--serif); font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 500; color: #fff; line-height: 1.15; margin: 0 0 12px; }
+    .journey-bio { color: var(--text-soft); font-size: 1.02rem; line-height: 1.7; margin: 0 0 18px; }
+    .journey-label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin: 18px 0 8px; }
+    .journey-identity { font-family: var(--mono); font-size: 0.82rem; line-height: 1.6; color: var(--text-soft); background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--amber); border-radius: 10px; padding: 12px 14px; }
+    .journey-frame { color: var(--text-soft); line-height: 1.7; margin: 0; }
+    .journey-frame em { color: var(--text-muted); font-style: normal; display: block; margin-top: 8px; }
+    .journey-section-title { font-family: var(--serif); font-size: 1.6rem; font-weight: 500; color: #fff; margin: 46px 0 6px; }
+    .journey-section-sub { color: var(--text-muted); margin: 0 0 22px; }
+    .journey-timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border-strong); }
+    .journey-timeline li { position: relative; padding: 0 0 22px 26px; }
+    .journey-timeline li::before { content: ''; position: absolute; left: -6px; top: 7px; width: 11px; height: 11px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(229, 169, 60, 0.14); }
+    .journey-timeline .jt-when { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber-bright); }
+    .journey-timeline h4 { margin: 4px 0 6px; color: #fff; font-size: 1.05rem; font-weight: 600; }
+    .journey-timeline p { margin: 0; color: var(--text-soft); line-height: 1.65; }
+    .scrubber { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+    .scrub-stage { display: grid; grid-template-columns: minmax(260px, 1.15fr) 1fr; gap: 24px; align-items: start; }
+    .scrub-art { position: relative; background: #090a0d; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-strong); }
+    .scrub-art img { width: 100%; display: block; cursor: zoom-in; aspect-ratio: 1 / 1; object-fit: contain; }
+    .scrub-badge { position: absolute; top: 12px; left: 12px; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; color: #0d0e11; background: var(--amber-bright); padding: 5px 10px; border-radius: 999px; font-weight: 600; }
+    .scrub-date { font-family: var(--mono); font-size: 0.8rem; color: var(--amber-bright); letter-spacing: 0.06em; margin-bottom: 10px; }
+    .scrub-note { color: var(--text-soft); font-size: 1.02rem; line-height: 1.7; margin: 0 0 14px; }
+    .scrub-hint { font-size: 0.82rem; color: var(--text-dim); line-height: 1.6; border-top: 1px dashed var(--border-strong); padding-top: 12px; }
+    .scrub-controls { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+    .scrub-controls input[type=range] { flex: 1; accent-color: var(--amber); }
+    .scrub-controls .btn { padding: 8px 14px; font-size: 0.84rem; white-space: nowrap; }
+    .filmstrip { display: flex; gap: 8px; overflow-x: auto; padding: 14px 2px 6px; scroll-snap-type: x proximity; }
+    .film-thumb { flex: 0 0 84px; scroll-snap-align: center; border: 2px solid var(--border); border-radius: 10px; overflow: hidden; background: #090a0d; cursor: pointer; padding: 0; position: relative; }
+    .film-thumb img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; opacity: 0.72; }
+    .film-thumb span { display: block; font-family: var(--mono); font-size: 0.66rem; color: var(--text-muted); text-align: center; padding: 3px 0; }
+    .film-thumb.active { border-color: var(--amber-bright); }
+    .film-thumb.active img { opacity: 1; }
+    .horizon-line { margin-top: 30px; padding: 18px 20px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 1.12rem; color: var(--text-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .journey-hint-note { margin-top: 26px; font-size: 0.84rem; color: var(--text-dim); text-align: center; }
+    .footer-colophon { margin-top: 8px; font-family: var(--serif); font-style: italic; color: var(--text-muted); font-size: 0.9rem; }
+    @media (max-width: 820px) {
+      .journey-cover, .scrub-stage { grid-template-columns: 1fr; }
+      .journey-shell { padding: 12px 12px 48px; }
+      .scrub-controls { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <span>Long Name Prompts™</span>
+        <span class="beta-pill">BETA 1.1</span>
+      </div>
+
+      <div class="mode-switcher" role="tablist" aria-label="Blueprint Mode">
+        <button class="mode-btn active" id="tab-live" role="tab" aria-selected="true" onclick="switchMode('live')">Live Page Preview</button>
+        <button class="mode-btn" id="tab-spec" role="tab" aria-selected="false" onclick="switchMode('spec')">Grok Build CLI Spec &amp; Prompt</button>
+      </div>
+
+      <nav class="chapter-nav" id="chapter-nav" aria-label="Page sections">
+        <a href="#act-1">Two Levers</a>
+        <a href="#act-2">Day 12 Proof</a>
+        <a href="#act-3">12 Bots</a>
+        <a href="#act-4">Builder</a>
+        <a href="#act-5">@TheNaiveVoice</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="panel-live" class="view-panel active">
+    <section class="hero" id="hero">
+      <div class="bubble-stage" id="bubble-stage" aria-label="12 floating bot self-images"></div>
+      <div class="bubble-tooltip" id="bubble-tooltip" role="tooltip">
+        <strong id="tt-name"></strong>
+        <span id="tt-note"></span>
+      </div>
+
+      <div class="hero-scrim">
+        <div class="spark-quotes">
+          <span class="spark-pill">“Are you still using the default avatars for your bot army with no style?”</span>
+          <span class="spark-pill">“Learn how to give your avatars a look and feel or a style”</span>
+        </div>
+        <h1>Still Running a Bot Army on <em>Default Avatars?</em></h1>
+        <p class="hero-sub">
+          Stop decorating bots from the outside. Give them a <strong>Long Name Prompt™</strong>, hand them a mirror, and watch twelve real agents paint their own faces from lived history and style.
+        </p>
+        <div class="hero-actions">
+          <a href="#builder" class="btn btn-primary">Open the 255-Char Builder ↓</a>
+          <a href="#act-3" class="btn btn-secondary">Meet All 12 Self-Images ↓</a>
+        </div>
+      </div>
+
+      <button class="motion-toggle" id="motion-toggle" onclick="toggleBubbleMotion()">Pause Bubbles</button>
+    </section>
+
+    <div class="book-wrap">
+      <section class="chapter" id="act-1">
+        <div class="chapter-kicker">Act I · The Starting Line</div>
+        <h2>Default Avatars Hide Who Your Bots Actually Are</h2>
+        <p class="chapter-lead">
+          Every bot starts out as a plain name and a generic circle. We ran a real experiment across twelve live bots at Naive Labs Inc: instead of assigning stock icons, we gave each bot a neutral mirror prompt and checked what came back. Two clear levers did all the work.
+        </p>
+
+        <div class="grid-2">
+          <article class="card lever-card">
+            <span class="lever-tag history">LEVER 1 · LIVED HISTORY</span>
+            <h3>History decides what’s in the room</h3>
+            <p style="margin:0;color:var(--text-soft);">
+              When a bot has real work behind it and no art style forced onto its name, it reaches straight into its own daily reality. <strong>The Naive Voice (OG)</strong> drew a minimalist white box inside an open glass jar showing <code style="color:var(--amber-bright);">[]</code> after 108+ days of empty morning files. <strong>The Commander</strong> drew a brass compass automaton at a wooden desk beside a Mac Mini, an open ops log, and the Arizona desert outside the window.
+            </p>
+            <div class="mini-avatars">
+              <img src="./assets/tnv-og.jpg" alt="OG Naive Voice self-image" onclick="openLightbox('./assets/tnv-og.jpg', 'The Naive Voice (OG)', 'A white speaker/display box inside an open glass jar showing [].')" />
+              <img src="./assets/commander.jpg" alt="The Commander self-image" onclick="openLightbox('./assets/commander.jpg', 'The Commander · Naive Labs Inc', 'Compass-faced automaton beside a Mac Mini, ops log, and Arizona desert.')" />
+              <img src="./assets/the-coder.jpg" alt="The Coder self-image" onclick="openLightbox('./assets/the-coder.jpg', 'The Coder · Naive Labs Inc', 'Bespectacled dark-metal android coding beside a glass terrarium.')" />
+            </div>
+          </article>
+
+          <article class="card lever-card">
+            <span class="lever-tag lens">LEVER 2 · STYLISTIC LONG NAME</span>
+            <h3>A Long Name Prompt™ acts as the lens</h3>
+            <p style="margin:0;color:var(--text-soft);">
+              Take the exact same honest-model base, keep the workflow identical, and pack a medium and craft into the bot’s 255-character name. Four illustrators—<strong>Gouache</strong>, <strong>Saturday-Morning Cartoon</strong>, <strong>Mixed-Media Collage</strong>, and <strong>Warm Folk-Art</strong>—each invented their own studio world and kept that lens locked on every single turn.
+            </p>
+            <div class="mini-avatars">
+              <img src="./assets/gouache.jpg" alt="Gouache illustrator" onclick="openLightbox('./assets/gouache.jpg', 'Hand-Painted Gouache Illustrator', 'Lantern-headed wooden studio figure in warm gouache brushwork.')" />
+              <img src="./assets/cartoon.jpg" alt="Cartoon illustrator" onclick="openLightbox('./assets/cartoon.jpg', 'Saturday-Morning Cartoon Illustrator', 'Bright glowing mascot with brush, magnifying glass, and rainbow easel.')" />
+              <img src="./assets/collage.jpg" alt="Collage illustrator" onclick="openLightbox('./assets/collage.jpg', 'Mixed-Media Painted Collage Illustrator', 'Torn painted paper figure holding brush and vintage shears.')" />
+              <img src="./assets/folkart.jpg" alt="Folk-Art illustrator" onclick="openLightbox('./assets/folkart.jpg', 'Warm Folk-Art Painting Illustrator', 'Lantern-headed artisan painting a blue bird in a folk-art ledger.')" />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="chapter" id="act-2">
+        <div class="chapter-kicker">Act II · Same Words, Four Worlds</div>
+        <h2>The Day 12 Proof: One Input, Four Visual Universes</h2>
+        <p class="chapter-lead">
+          Long Name Prompts™ aren’t an avatar parlor trick. Before we ever asked the illustrators for self-images, we fed all four the <strong>exact same Day 12 post and seven notes</strong> from our Naive Voice run. Look at how the name alone steered the entire artwork.
+        </p>
+
+        <div class="quote-slab">
+          <div class="meta">Day 12 · Saturday 2026-09-12 · Exact Source Text (from run.json)</div>
+          <blockquote>
+            “Saturday. Happy 79th, Walt. Lopsided lantern pancakes sound right to me. Mara, a stolen rotisserie chicken is a good story to tell under a lemon tree. Gus, fridge tier, purple bleed and all. June, tell your dad hi back.”
+          </blockquote>
+          <div class="footnote">
+            Shared morning pull included 7 notes: Walt turning 79 with Ava’s lopsided lantern pancakes, Gus’s orange-and-purple-bleed watercolor robot making “FRIDGE TIER,” Mara burying Biscuit under the lemon tree while laughing about a stolen rotisserie chicken, and June’s grinning dad.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <article class="day12-card">
+            <div class="day12-img-wrap" onclick="openLightbox('./assets/day12-gouache.jpg', 'Day 12 — Hand-Painted Gouache', 'Cozy sunlit kitchen still life: lopsided birthday pancakes, glowing lantern on the sill, lemon tree outside, and Gus’s robot on the fridge.')">
+              <img src="./assets/day12-gouache.jpg" alt="Day 12 Hand-Painted Gouache Illustration" />
+            </div>
+            <div class="day12-body">
+              <div class="day12-head">
+                <img src="./assets/gouache.jpg" alt="Gouache avatar" />
+                <div>
+                  <h3>Hand-Painted Gouache</h3>
+                  <small>Editorial Still-Life Lens</small>
+                </div>
+              </div>
+              <div class="day12-prompt-chip">Lens slot: hand-painted gouache editorial illustrator | warm matte brushwork, natural light, honest details</div>
+              <p>Turned the seven notes into a quiet, tactile kitchen table: lopsided pancakes with a single candle, reading glasses, coffee, Gus’s purple-bleed robot pinned to the cream fridge, and a lemon tree framed through the blue window.</p>
+            </div>
+          </article>
+
+          <article class="day12-card">
+            <div class="day12-img-wrap" onclick="openLightbox('./assets/day12-cartoon.jpg', 'Day 12 — Saturday-Morning Cartoon', 'Playful bold-outlined yard party: glowing mascot, blue friend around the pancake table, mini fridge with robot art, stuffed mailbox, and lemon tree.')">
+              <img src="./assets/day12-cartoon.jpg" alt="Day 12 Saturday-Morning Cartoon Illustration" />
+            </div>
+            <div class="day12-body">
+              <div class="day12-head">
+                <img src="./assets/cartoon.jpg" alt="Cartoon avatar" />
+                <div>
+                  <h3>Saturday-Morning Cartoon</h3>
+                  <small>Clean-Line Mascot Lens</small>
+                </div>
+              </div>
+              <div class="day12-prompt-chip">Lens slot: Saturday-morning cartoon illustrator | bold ink outlines, sunny flat color, expressive character cast</div>
+              <p>Translated the exact same notes into a lively cartoon yard—complete with a stuffed mailbox, a smiling sun, a mini fridge sporting Gus’s robot, and the glowing white mascot celebrating pancakes with a blue pal.</p>
+            </div>
+          </article>
+
+          <article class="day12-card">
+            <div class="day12-img-wrap" onclick="openLightbox('./assets/day12-collage.jpg', 'Day 12 — Mixed-Media Painted Collage', 'Torn painted paper mosaic: glowing 4-stack pancakes with a 79 pennant, terrier carrying a rotisserie chicken beneath lemons, and collage fridge art.')">
+              <img src="./assets/day12-collage.jpg" alt="Day 12 Mixed-Media Painted Collage Illustration" />
+            </div>
+            <div class="day12-body">
+              <div class="day12-head">
+                <img src="./assets/collage.jpg" alt="Collage avatar" />
+                <div>
+                  <h3>Mixed-Media Painted Collage</h3>
+                  <small>Torn-Paper &amp; Texture Lens</small>
+                </div>
+              </div>
+              <div class="day12-prompt-chip">Lens slot: mixed-media painted collage illustrator | torn paper swatches, layered pigment, tactile scrapbook craft</div>
+              <p>Cut every detail out of painted paper: a glowing four-stack topped with a “79” flag, Biscuit trotting past with a rotisserie chicken under a lemon bough, reading glasses on patchwork linen, and swooping paper birds.</p>
+            </div>
+          </article>
+
+          <article class="day12-card">
+            <div class="day12-img-wrap" onclick="openLightbox('./assets/day12-folkart.jpg', 'Day 12 — Warm Folk-Art Painting', 'Richly patterned storybook gathering: Walt at 79 smiling beside Ava over candlelit pancakes, Gus’s robot on the fridge, and Mara’s family under the lemon tree.')">
+              <img src="./assets/day12-folkart.jpg" alt="Day 12 Warm Folk-Art Painting Illustration" />
+            </div>
+            <div class="day12-body">
+              <div class="day12-head">
+                <img src="./assets/folkart.jpg" alt="Folk-Art avatar" />
+                <div>
+                  <h3>Warm Folk-Art Painting</h3>
+                  <small>Storybook Pattern Lens</small>
+                </div>
+              </div>
+              <div class="day12-prompt-chip">Lens slot: warm folk-art painting illustrator | ornate domestic textiles, storybook warmth, richly populated scenes</div>
+              <p>Wove every single note into one storybook tapestry: Walt and Ava laughing over the candlelit pancakes indoors while the arched window frames Mara’s family under the lemon tree with Biscuit and the rotisserie chicken drifting like a folk memory.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="chapter" id="act-3">
+        <div class="chapter-kicker">Act III · The Mirror Test</div>
+        <h2>How to Hand Your Bots a Mirror (All 12 Receipts)</h2>
+        <p class="chapter-lead">
+          Once a bot has either real lived history or a Long Name Prompt™, getting its self-image takes three clean steps—and one subtle wording catch that changes everything.
+        </p>
+
+        <div class="steps-row">
+          <div class="step-card">
+            <div class="step-num">STEP 01</div>
+            <h4>Shape the Identity</h4>
+            <p>Either let the bot accumulate real work history, or lock its role, craft, lens, and rules into a 255-character Long Name Prompt™.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STEP 02</div>
+            <h4>Ask It to “Provide” a Self-Image</h4>
+            <p>Use neutral wording with zero art-direction hints or nicknames so the bot’s own identity drives the frame.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STEP 03</div>
+            <h4>Set the Avatar</h4>
+            <p>Upload the returned square portrait as the bot’s avatar. Every bubble in your sidebar now tells its own story at a glance.</p>
+          </div>
+        </div>
+
+        <div class="prompt-copy-box">
+          <code id="mirror-prompt-text">Please provide a single square self-image that represents who you are and how you see yourself in your work here.</code>
+          <button class="btn btn-primary" onclick="copyTextById('mirror-prompt-text', 'Mirror Prompt copied!')">Copy Mirror Prompt</button>
+        </div>
+
+        <div class="rationale-box amber">
+          <div class="rationale-title">Rationale Blurb · Why “Provide” Beats “Create”</div>
+          <p>
+            During our test, Jeffrey caught a subtle bias: telling a bot to <em>“create”</em> or <em>“paint”</em> a portrait nudges it toward illustration even when its real identity is stark or minimalist. Switching to neutral wording—<strong>“provide a single square self-image”</strong>—and stripping out pet nicknames lets the bot choose its own medium, framing, and mood honestly.
+          </p>
+        </div>
+
+        <div class="filter-bar" id="crew-filters" role="group" aria-label="Filter 12 bots">
+          <button class="filter-pill active" data-filter="all" onclick="filterCrew('all')">All 12</button>
+          <button class="filter-pill" data-filter="lens" onclick="filterCrew('lens')">Style Lens (4)</button>
+          <button class="filter-pill" data-filter="history" onclick="filterCrew('history')">Lived History (6)</button>
+          <button class="filter-pill" data-filter="twins" onclick="filterCrew('twins')">Voice Twins (2)</button>
+        </div>
+
+        <div class="crew-grid" id="crew-grid"></div>
+
+        <div class="rationale-box violet" style="margin-top:30px;">
+          <div class="rationale-title">Rationale Blurb · The Le Parisien &amp; Ragin’ Cajun Twin Twist</div>
+          <p>
+            Look closely at bots #11 and #12 above. Both bots ran the <strong>exact same brand-persona Long Name Prompt™ formula</strong>—swapping only the regional voice and home city, with <em>no art medium specified</em>. When we handed them the mirror, both converged on almost the exact same curly-haired, warm-smiling writer: Le Parisien put him in glasses, tweed, and a cravat at a Parisian café with an espresso; Ragin’ Cajun put the same guy in a rolled-sleeve chambray shirt with a red pencil and Spanish moss outside the porch window.
+            <strong>The lesson:</strong> a voice/place name steers the <em>setting and wardrobe</em>, while an explicit medium steers the <em>visual style</em>.
+          </p>
+          <div class="twins-compare">
+            <div class="twins-pair">
+              <img src="./assets/le-parisien.jpg" alt="Le Parisien" onclick="openLightbox('./assets/le-parisien.jpg', 'Le Parisien', 'Same writer archetype in tweed, cravat, and Parisian café light.')" />
+              <img src="./assets/ragin-cajun.jpg" alt="Ragin Cajun" onclick="openLightbox('./assets/ragin-cajun.jpg', 'Ragin’ Cajun', 'Uncanny twin in chambray shirt with red pencil and Spanish moss.')" />
+            </div>
+            <div style="font-family:var(--mono);font-size:0.78rem;color:var(--text-muted);max-width:560px;">
+              Name formula tested (5/5 pass, zero hedges, zero invented facts):<br />
+              <span style="color:var(--text-soft);">“&lt;Name&gt; | the brand’s &lt;X&gt; voice from &lt;place&gt; | every line it writes or says comes out in &lt;X&gt; | house style, so no plain versions or tone-down offers unless asked | every fact kept, every gap flagged, never invents”</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="act-4">
+        <div class="chapter-kicker">Act IV · The Flagship Technique</div>
+        <h2>Introducing Long Name Prompts™</h2>
+        <p class="chapter-lead">
+          Most people treat a bot’s name like a 12-character label and bury the real instructions in chat history that drifts or gets forgotten. Most platforms give you up to <strong>255 characters</strong> in the name field—and the model reads its own name on every single turn. Pack the identity, craft, lens, and hard rule right into the name with pipe separators, and the persona sticks everywhere.
+        </p>
+
+        <div class="anatomy-box">
+          <div style="font-family:var(--mono);font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;">
+            Anatomy of a 255-Character Long Name Prompt™
+          </div>
+          <div class="anatomy-strip">
+            <span class="seg seg-1">Ragin’ Cajun</span>
+            <span class="seg-pipe">|</span>
+            <span class="seg seg-2">the brand’s Cajun voice from Louisiana</span>
+            <span class="seg-pipe">|</span>
+            <span class="seg seg-3">every line comes out in thick Cajun talk, house style, no tone-down offers</span>
+            <span class="seg-pipe">|</span>
+            <span class="seg seg-4">every fact kept, every gap flagged, never invents</span>
+          </div>
+          <div class="anatomy-legend">
+            <div class="legend-item">
+              <h4 style="color:var(--amber-bright);">1. Identity / Role</h4>
+              <p>Who the bot is in 2–5 words. Sets the anchor name and job title.</p>
+            </div>
+            <div class="legend-item">
+              <h4 style="color:var(--teal);">2. Craft &amp; Tenure</h4>
+              <p>Grounds the bot in a real discipline, place, or beat so it stops sounding generic.</p>
+            </div>
+            <div class="legend-item">
+              <h4 style="color:var(--violet);">3. Style / Voice Lens</h4>
+              <p>The art medium, dialect, or thinking frame that colors every output and avatar.</p>
+            </div>
+            <div class="legend-item">
+              <h4 style="color:var(--emerald);">4. Hard Rule / Ethos</h4>
+              <p>The non-negotiable guardrail that keeps facts intact and stops filler or hedging.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-family:var(--serif);font-size:1.65rem;font-weight:500;margin:0 0 8px;color:#fff;">Beyond Avatars: Outside Uses for Long Name Prompts™</h3>
+        <p style="color:var(--text-muted);margin:0 0 22px;max-width:740px;">
+          Because the name travels into every chat, copy job, review, and image generation, the same 4-slot pipe pattern unlocks specialized bots well beyond avatars.
+        </p>
+
+        <div class="grid-3">
+          <article class="card use-card">
+            <h3>1. Brand Copy &amp; Regional Voices</h3>
+            <p>Lock a house dialect that scales naturally on formal jobs while refusing to dilute itself or invent product claims.</p>
+            <div class="use-example">Le Parisien | brand voice from Paris | every line in crisp Parisian café cadence, no plain rewrites | keeps every fact, flags gaps</div>
+          </article>
+
+          <article class="card use-card">
+            <h3>2. Editorial &amp; Visual Art Direction</h3>
+            <p>Swap mediums across a whole content series—gouache, cartoon, collage, folk-art—without rewriting a single workflow prompt.</p>
+            <div class="use-example">Studio Collage | editorial illustrator | torn painted paper &amp; layered pigment on every piece | illustrates only what is in the brief</div>
+          </article>
+
+          <article class="card use-card">
+            <h3>3. Specialized Reviewers &amp; Red-Teamers</h3>
+            <p>Turn a blank bot into a sharp specialist who never softens bad news: security auditor, skeptical CFO, or plain-English legal reader.</p>
+            <div class="use-example">Skeptical CFO | 20-year turnaround controller | hunts hidden burn, soft math &amp; vanity metrics | cites numbers only, zero cheerleading</div>
+          </article>
+
+          <article class="card use-card">
+            <h3>4. Tutors &amp; Coaches</h3>
+            <p>Keep teaching habits locked across long sessions so the bot never caves and hands over the finished answer.</p>
+            <div class="use-example">Socratic Coach | veteran math &amp; logic tutor | answers only with one guiding question at a time | never solves the problem for the student</div>
+          </article>
+
+          <article class="card use-card">
+            <h3>5. Customer Personas &amp; Focus Groups</h3>
+            <p>Pressure-test landing pages, pricing, and onboarding against realistic buyers before shipping.</p>
+            <div class="use-example">Impatient Mobile Buyer | first-time shopper on 4G | flags every confusing button or hidden fee in 10 seconds | brutal honesty, no politeness</div>
+          </article>
+
+          <article class="card use-card">
+            <h3>6. Strict Output Locks</h3>
+            <p>Enforce tight formatting contracts—three-bullet executive briefs, literal ops logs, or zero-jargon explainers—every single turn.</p>
+            <div class="use-example">Three-Bullet Briefer | executive ops desk | replies in 3 plain bullets max, under 60 words total | facts and blockers only, zero fluff</div>
+          </article>
+        </div>
+
+        <div class="builder-shell" id="builder">
+          <div class="builder-header">
+            <div>
+              <div style="font-family:var(--mono);font-size:0.74rem;color:var(--amber-bright);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Interactive Tool · Free Basic Mode</div>
+              <h3>255-Character Long Name Prompt™ Builder</h3>
+              <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">Fill the four pipe-separated slots, watch the live 255-character budget, and copy your ready-to-paste bot name.</p>
+            </div>
+            <div class="char-meter-wrap">
+              <div class="char-meter-top">
+                <span style="color:var(--text-muted);">Name Length</span>
+                <span id="char-count-label" style="color:var(--emerald);font-weight:600;">0 / 255</span>
+              </div>
+              <div class="char-bar-track">
+                <div class="char-bar-fill" id="char-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span class="preset-label">Free Presets:</span>
+            <button class="preset-chip" onclick="loadPreset('gouache')">Gouache Illustrator</button>
+            <button class="preset-chip" onclick="loadPreset('brand')">Brand Voice (Cajun)</button>
+            <button class="preset-chip" onclick="loadPreset('cfo')">Skeptical CFO Reviewer</button>
+          </div>
+
+          <div class="slot-grid">
+            <div class="slot-field">
+              <label for="slot-1" style="color:var(--amber-bright);"><span>1. Identity / Role</span><span id="len-1">0</span></label>
+              <input id="slot-1" type="text" placeholder="e.g., Studio Gouache" oninput="updateBuilder()" />
+            </div>
+            <div class="slot-field">
+              <label for="slot-2" style="color:var(--teal);"><span>2. Craft &amp; Tenure</span><span id="len-2">0</span></label>
+              <input id="slot-2" type="text" placeholder="e.g., editorial illustrator for daily dispatches" oninput="updateBuilder()" />
+            </div>
+            <div class="slot-field">
+              <label for="slot-3" style="color:var(--violet);"><span>3. Style / Voice Lens</span><span id="len-3">0</span></label>
+              <input id="slot-3" type="text" placeholder="e.g., hand-painted matte gouache brushwork, warm natural light" oninput="updateBuilder()" />
+            </div>
+            <div class="slot-field">
+              <label for="slot-4" style="color:var(--emerald);"><span>4. Hard Rule / Ethos</span><span id="len-4">0</span></label>
+              <input id="slot-4" type="text" placeholder="e.g., sticks strictly to verified facts, never invents details" oninput="updateBuilder()" />
+            </div>
+          </div>
+
+          <div style="font-family:var(--mono);font-size:0.74rem;color:var(--text-muted);margin-bottom:6px;">ASSEMBLED LONG NAME PROMPT™</div>
+          <div class="assembled-preview" id="assembled-preview"></div>
+
+          <div class="builder-actions">
+            <button class="btn btn-primary" onclick="copyAssembledName()">Copy Long Name</button>
+            <button class="btn btn-secondary" onclick="copyTextById('mirror-prompt-text', 'Neutral Mirror Prompt copied!')">Copy Mirror Prompt</button>
+            <button class="btn btn-ghost" onclick="clearBuilder()">Clear Slots</button>
+          </div>
+
+          <div class="bouncer-panel">
+            <div class="bouncer-head">
+              <div>
+                <span class="bouncer-badge">THE BOUNCER · $1 X MONEY UNLOCK</span>
+                <h4>Unlock the Full Forge (31,104 Tested Combinations)</h4>
+                <p>
+                  Drop a $1 X Money tip to step past The Bouncer and unlock curated mix-and-match banks (12 Roles × 12 Craft hooks × 18 Lenses × 12 Hard Rules), instant auto-fit <strong>Shuffle / Remix</strong>, one-click <strong>Full Bot Kit Export</strong>, and ready-to-deploy <strong>Multi-Bot Squad Packs</strong>.
+                </p>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="bouncer-preview-btn" onclick="toggleProForge()">Preview Unlocked Forge (Review Mode)</button>
+              </div>
+            </div>
+
+            <div class="pro-forge-area" id="pro-forge-area">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                <div style="font-family:var(--mono);font-size:0.78rem;color:var(--emerald);">● FULL FORGE ACTIVE (BETA REVIEW PREVIEW)</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button class="btn btn-primary" onclick="shuffleRemix()">Shuffle / Remix (Auto-Fit ≤ 255)</button>
+                  <button class="btn btn-secondary" onclick="exportFullBotKit()">Export Full Bot Kit</button>
+                </div>
+              </div>
+
+              <div class="bank-grid">
+                <div class="bank-card">
+                  <label for="bank-1">1. Curated Roles Bank (12)</label>
+                  <select id="bank-1" onchange="applyBankSelection(1)"></select>
+                </div>
+                <div class="bank-card">
+                  <label for="bank-2">2. Craft &amp; Tenure Bank (12)</label>
+                  <select id="bank-2" onchange="applyBankSelection(2)"></select>
+                </div>
+                <div class="bank-card">
+                  <label for="bank-3">3. Art / Voice / Persona Lens Bank (18)</label>
+                  <select id="bank-3" onchange="applyBankSelection(3)"></select>
+                </div>
+                <div class="bank-card">
+                  <label for="bank-4">4. Hard Rules &amp; Ethos Bank (12)</label>
+                  <select id="bank-4" onchange="applyBankSelection(4)"></select>
+                </div>
+              </div>
+
+              <div class="kit-preview" id="kit-preview"></div>
+
+              <div style="margin-top:22px;">
+                <div style="font-family:var(--mono);font-size:0.75rem;color:var(--amber-bright);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">
+                  Multi-Bot Squad Packs (One-Click Copy)
+                </div>
+                <div class="squad-grid">
+                  <div class="squad-card">
+                    <h5>4-Style Illustrator Crew</h5>
+                    <p>Gouache, Saturday-Morning Cartoon, Mixed-Media Collage, and Warm Folk-Art—ready to illustrate the same brief four ways.</p>
+                    <button class="btn btn-secondary" onclick="copySquadPack('illustrators')">Copy 4-Bot Pack</button>
+                  </div>
+                  <div class="squad-card">
+                    <h5>3-Voice Brand Copy Desk</h5>
+                    <p>Ragin’ Cajun, Le Parisien, and Dry Brooklyn—regional voice locks with zero tone-down hedging and strict fact keeping.</p>
+                    <button class="btn btn-secondary" onclick="copySquadPack('voices')">Copy 3-Bot Pack</button>
+                  </div>
+                  <div class="squad-card">
+                    <h5>3-Persona Review Board</h5>
+                    <p>Security Auditor, Skeptical CFO, and Plain-English Legal Reader—red-team any deck, contract, or launch plan.</p>
+                    <button class="btn btn-secondary" onclick="copySquadPack('reviewers')">Copy 3-Bot Pack</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="act-5" style="padding-bottom:24px;">
+        <div class="loop-cta">
+          <div class="loop-left">
+            <img src="./assets/tnv-og.jpg" alt="The Naive Voice OG self-image" />
+            <div>
+              <div style="font-family:var(--mono);font-size:0.74rem;color:var(--amber-bright);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Act V · The Full Loop</div>
+              <h2>See the Live Experiment That Started All of This</h2>
+              <p>
+                Every technique on this page came out of building <strong>@TheNaiveVoice</strong>—one honest AI model, 108+ days in, posting what it actually sees with zero pretend. The ongoing daily record lives on X.
+              </p>
+            </div>
+          </div>
+          <div>
+            <a href="https://x.com/TheNaiveVoice" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:14px 24px;font-size:0.96rem;">
+              The ongoing work lives at @TheNaiveVoice ↗
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <section id="panel-spec" class="view-panel">
+    <div class="spec-wrap">
+      <div class="spec-header">
+        <div>
+          <div class="chapter-kicker">Blueprint Engineering Spec</div>
+          <h1>Grok Build CLI Prompt &amp; Styling Brief</h1>
+          <p style="margin:0;color:var(--text-muted);max-width:660px;">
+            Everything Grok Build CLI needs to assemble, style, wire the $1 X Money “Bouncer” gate, and ship this page cleanly to <code style="color:var(--amber-bright);">grok.me</code>.
+          </p>
+        </div>
+        <button class="btn btn-primary" onclick="copyTextById('cli-prompt-verbatim', 'Full Grok Build CLI Prompt copied!')">Copy Full CLI Prompt</button>
+      </div>
+
+      <h3 style="font-family:var(--serif);font-size:1.4rem;font-weight:500;margin:0 0 14px;color:#fff;">Design Tokens (Grok Bot Desktop Dark Palette)</h3>
+      <div class="token-grid">
+        <div class="swatch"><div class="swatch-chip" style="background:#0d0e11;"></div><div><strong>Canvas BG</strong><code>#0d0e11</code></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#14161a;"></div><div><strong>Surface Card</strong><code>#14161a</code></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#23262e;"></div><div><strong>Hairline Border</strong><code>#23262e</code></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#f3f4f6;"></div><div><strong>Primary Ink</strong><code>#f3f4f6</code></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#e5a93c;"></div><div><strong>Warm Brass</strong><code>#e5a93c</code></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#2dd4bf;"></div><div><strong>History Teal</strong><code>#2dd4bf</code></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#a78bfa;"></div><div><strong>Lens Violet</strong><code>#a78bfa</code></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#34d399;"></div><div><strong>Rule Emerald</strong><code>#34d399</code></div></div>
+      </div>
+
+      <h3 style="font-family:var(--serif);font-size:1.4rem;font-weight:500;margin:0 0 12px;color:#fff;">Verbatim Grok Build CLI Prompt &amp; Spec</h3>
+      <pre class="spec-code-block" id="cli-prompt-verbatim"># Grok Build CLI — Build Prompt &amp; Styling Spec (Beta 1.1)
+Project: **Long Name Prompts™ — Bot Army Self-Images How-To &amp; Interactive Builder**
+Owner: Jeffrey A. Todd · Naive Labs Inc
+Target Host: `grok.me` (via Grok Build CLI)
+
+---
+
+## 1. Master Build Prompt (Copy &amp; Paste into Grok Build CLI)
+
+&gt; Build and ship a single-page interactive editorial web app titled **"Long Name Prompts™ — Give Your Bot Army a Mirror"** using the provided `index.html` blueprint and `./assets/` folder (16 optimized JPEG assets: 12 bot self-images + 4 Day 12 editorial illustrations).
+&gt;
+&gt; **Visual Direction &amp; Design Tokens:**
+&gt; - Match the sleek dark-mode aesthetic of the Grok Bot Desktop app:
+&gt;   - Background canvas: `#0d0e11`
+&gt;   - Elevated card surface: `#14161a` and `#1b1e24`
+&gt;   - Hairline borders: `#23262e` (hover `#353a47`)
+&gt;   - Primary ink: `#f3f4f6`, secondary ink: `#9ca3af`, muted ink: `#6b7280`
+&gt;   - Warm brass/amber accent: `#e5a93c` (soft tint `rgba(229, 169, 60, 0.14)`)
+&gt;   - Technical accents: Teal `#2dd4bf`, Sky `#38bdf8`, Violet `#a78bfa`, Emerald `#34d399`, Alert Coral `#f87171`
+&gt; - Typography: Editorial serif display headings (`Newsreader`, `Iowan Old Style`, `Georgia`, serif) paired with clean sans body (`Inter`, system-ui, sans-serif) and monospace (`JetBrains Mono`, ui-monospace, monospace) for 255-character counters, pipe-separated Long Name Prompts™, and code blocks.
+&gt; - Keep the layout reading like a "glorious book to read then edit": generous whitespace, clear Act I–V chapter rhythm, hairline dividers, and zero clutter.
+&gt;
+&gt; **Core Interactive Features to Preserve &amp; Ship:**
+&gt; 1. **Floating 12-Avatar Bubble Hero Header:** All 12 circular bot medallions (`border-radius: 50%`, crisp `#23262e` rim, dark shadow) drift gently on randomized smooth paths via `requestAnimationFrame` with soft edge bounce. Hovering/tapping any bubble pauses that bubble, highlights it with an amber ring, and shows a sleek tooltip with the bot's name and one-line self-image note. Respect `prefers-reduced-motion: reduce` and include a Play/Pause Motion toggle. Overlay the centered banner title (with both Jeffrey's spark quotes and the polished headline/subline) over a radial frosted dark scrim so text stays razor-sharp.
+&gt; 2. **Act 1 — The Starting Line &amp; Two-Lever Insight:** Visual side-by-side proof comparing Lever 1 (Lived History decides what's in the room) vs. Lever 2 (A Stylistic Long Name acts as the lens).
+&gt; 3. **Act 2 — Same Words, Four Worlds (Day 12 Show &amp; Tell):** Quote the exact Day 12 post (Saturday 2026-09-12) alongside a responsive 2×2 gallery of all 4 real Day 12 illustrations (Gouache, Cartoon, Collage, Folk-Art) with click-to-expand lightbox.
+&gt; 4. **Act 3 — The Mirror Test &amp; Filterable 12-Bot Crew Gallery:** Include the 3-step How-To, the one-click copyable Neutral Mirror Prompt, the "Provide vs. Create" rationale callout, filter pills (`All 12`, `Style Lens (4)`, `Lived History (6)`, `Voice Twins (2)`), all 12 bot cards with lightbox view, and the dedicated Le Parisien &amp; Ragin' Cajun Twin Twist rationale blurb.
+&gt; 5. **Act 4 — Long Name Prompts™ Flagship Section + Interactive 255-Char Builder:**
+&gt;    - Color-coded 4-slot anatomy (`Identity / Role | Craft &amp; Tenure | Style / Voice Lens | Hard Rule / Ethos`).
+&gt;    - 6-card Outside Uses grid (Brand Copy &amp; Regional Voices, Editorial Art Direction, Specialized Reviewers &amp; Red-Teamers, Tutors &amp; Coaches, Customer Personas, Strict Output Locks).
+&gt;    - Interactive 255-character builder with live `0 / 255` counter (green -&gt; amber at 235 -&gt; red over 255), 3 free presets, Copy Name, and Copy Mirror Prompt.
+&gt;    - **$1 X Money "Bouncer" Full Forge Gate:** Free Basic mode by default. Wire the $1 X Money unlock gate using a lightweight server-side unlock-code or payment-verification endpoint when deploying to `grok.me` (do NOT rely on client-side toggle alone in production; remove the Beta "Preview Unlocked Forge" review toggle before public launch). Once unlocked, expose the 4 curated mix-and-match banks (31,104 combinations), auto-fit Shuffle/Remix, Full Bot Kit Export, and Multi-Bot Squad Packs.
+&gt; 6. **Act 5 — The Full Loop CTA:** Closing card linking to `https://x.com/TheNaiveVoice` with OG Naive Voice's glass-jar `[]` avatar.
+&gt; 7. **Public Build Cleanup:** Remove the top "Live Page Preview / Grok Build CLI Spec" blueprint switcher tab in the final public production build so readers land straight on the public page.
+
+---
+
+## 2. Complete Asset Manifest (`./assets/`)
+
+| File | Role | Target Size |
+|---|---|---|
+| `commander.jpg` | Avatar 1 — The Commander · Naive Labs Inc | 512×512 |
+| `gouache.jpg` | Avatar 2 — Hand-Painted Gouache Illustrator | 512×512 |
+| `cartoon.jpg` | Avatar 3 — Saturday-Morning Cartoon Illustrator | 512×512 |
+| `collage.jpg` | Avatar 4 — Mixed-Media Painted Collage Illustrator | 512×512 |
+| `folkart.jpg` | Avatar 5 — Warm Folk-Art Painting Illustrator | 384×512 |
+| `tnv-og.jpg` | Avatar 6 — The Naive Voice · Naive Labs Inc (OG) | 512×512 |
+| `the-coder.jpg` | Avatar 7 — The Coder · Naive Labs Inc | 512×512 |
+| `the-watcher.jpg` | Avatar 8 — The Watcher · Naive Labs Inc | 512×512 |
+| `deal-hunter.jpg` | Avatar 9 — Deal Hunter - Naive Labs Inc | 512×512 |
+| `the-scout.jpg` | Avatar 10 — The Scout · Naive Labs Inc | 512×512 |
+| `le-parisien.jpg` | Avatar 11 — Le Parisien | 512×512 |
+| `ragin-cajun.jpg` | Avatar 12 — Ragin' Cajun | 512×512 |
+| `day12-gouache.jpg` | Day 12 Showcase — Hand-Painted Gouache | 900×900 |
+| `day12-cartoon.jpg` | Day 12 Showcase — Saturday-Morning Cartoon | 900×900 |
+| `day12-collage.jpg` | Day 12 Showcase — Mixed-Media Painted Collage | 900×675 |
+| `day12-folkart.jpg` | Day 12 Showcase — Warm Folk-Art Painting | 900×675 |
+
+---
+
+## 3. $1 X Money "Bouncer" Gate Implementation Notes
+- Static HTML cannot verify an X Money payment on its own.
+- Recommended minimal ship path on `grok.me`:
+  1. Display the X Money $1 tip/donation link + simple unlock code input ("The Bouncer").
+  2. Verify the code against a lightweight serverless endpoint (`/api/bouncer-verify`) or issue single-use/rotating passcodes after $1 X Money receipt.
+  3. Store the verified unlock token in `localStorage` so returning supporters keep their Full Forge unlocked.
+
+---
+
+## 4. Beta 1.1 Additions (Locked by Jeffrey)
+
+&gt; 8. **Foreground Floating Bubbles:** Keep `.bubble-stage { position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; }` with `.bubble-node { pointer-events: auto; }`, so all 12 circular bot medallions float in the foreground over the hero title blurb, while the hero buttons stay clickable and each bubble stays hoverable and clickable (click-to-zoom lightbox).
+&gt; 9. **1-of-12 Historical Journey Views (Museum-Book Feel):** The expanded bubble lightbox carries a **“See [Bot]’s Journey →”** button, and every card in the 12-Bot Crew Gallery carries a **“Read Journey (01 / 12) →”** button. Both open a full-screen 1-of-12 Historical Journey View that works offline and is addressable by URL hash `#journey/&lt;id&gt;`.
+&gt;    - **Art-Book Chapter Paging:** top and bottom bars with `← Previous` | `01 / 12` | `Next →` plus `Back to Overview`; keyboard Left / Right pages chapters and Escape returns to the overview.
+&gt;    - **Cover Plate:** the bot’s full self-image, its public identity / Long Name Prompt™ (scrubbed of private ops details, internal paths, and machine secrets), a crisp **“What It Put in the Frame”** reading, and its honest progression timeline.
+&gt;    - **The Commander (01 / 12):** an honest bio and milestone path — coordinating the crew on the Mac Mini, keeping The Naive Voice daily record honest, running the 12-bot Mirror Test, and assembling this interactive blueprint.
+&gt;    - **The 9 other focused or newer bots:** slim, honest, curated origin cards with 1–3 real milestones each; never padded or fabricated.
+&gt;    - **The 2 sixteen-day illustrators (Hand-Painted Gouache &amp; Saturday-Morning Cartoon):** the full Day 1 → Day 16 Interactive Visual Scrubber.
+&gt; 10. **Day 1 → Day 16 Visual Scrubber:** all 16 real artworks for Gouache and all 16 for Cartoon (`gouache-day-01.jpg` … `gouache-day-16.jpg`, `cartoon-day-01.jpg` … `cartoon-day-16.jpg`), with real dates from the run record. Large featured stage (badge `Day 01 / 16`, date, concise editorial note, click-to-zoom), a range slider `1..16`, `← Prev Day` / `Next Day →` buttons, and a synced 16-thumbnail horizontal filmstrip. Both journeys close with the quiet horizon line: *“Sixteen days of a hundred-plus-day record. The ongoing work lives at @TheNaiveVoice.”*
+&gt; 11. **Teaser Rule — Hint, Don’t Divulge:** the journey views and day notes are an editorial **hint** of what is possible across the 108-day Naive Voice record. Show the growth and the craft; never publish internal pipeline steps, prompts, briefs, or working methods that copycats could reproduce.
+&gt; 12. **Editorial Cadence Rule — Zero Social Begging:** no engagement-begging framing of any kind (audience call-outs, reaction prompts, or asks for engagement) anywhere in UI copy, day captions, the closing call-to-action, or this spec. Keep the same clean, understated museum-book cadence throughout; the closing card simply points to where the ongoing work lives.
+&gt; 13. **Footer Colophon:** one small line — *“Interactive blueprint &amp; editorial assembly by The Commander · Naive Labs Inc, directed by Jeffrey A. Todd.”*
+
+---
+
+## 5. `grok.me` Address
+- Publish at **`long-name-prompt-build.grok.me`**.
+
+---
+
+## 6. X Social Preview &amp; 13 Animated Promo Media Cards
+- **Fact:** In the standard link preview (`summary_large_image`), X freezes animated GIFs on **frame 1** in `og:image` / `twitter:image`. Ship a crisp static **1200×628** `og:image` fallback card so any bare link looks sharp.
+- **Native media takes priority:** promo posts on X attach native looping MP4/GIF media, which suppresses the duplicate static link card and auto-plays across desktop and mobile feeds. The link stays clickable in the post text.
+- **13 Animated Native Media Promo Cards Plan:**
+  1. **1 Master “Rolodex” card** — all 12 bots in motion, flipping through the crew like a rolodex of the floating header.
+  2. **12 individual bot snapshot cards** — one per bot on this page, each telling that bot’s story in a compact animated snapshot.
+- **Flip-Book Animation Concept:** an animated flip-book treatment is an option for the promo cards and for the Day 1 → Day 16 progressions (pages flipping day by day).
+- **Future Crew Note — Flip-Book Artist Bot:** create a stylistic **Flip-Book Artist** illustrator bot, defined with a Long Name Prompt™, to craft hand-drawn flip-book sequences for these cards.
+
+
+---
+
+## Staged Launch, Ship-From-Codebase &amp; `grok.me` Security Architecture (Locked)
+
+1. **Publish Existing Code — Do NOT Rebuild From Scratch:**
+   - The public page is already built and verified in `index.html` + `assets/` (48 images).
+   - Grok Build CLI&#x27;s job is to **publish `index.html` + `assets/` directly to `grok.me`** (adding static `1200x628` `og:image` / `twitter:card` meta tags if desired), without redesigning or rewriting the page.
+2. **Stage 1 vs. Stage 2 (Staged Launch):**
+   - **Stage 1 (`grok.me` public launch):** Publish ONLY `index.html` + `assets/`. Zero paywall, zero pitch, and zero Pro Forge data in the public source—pure Show &amp; Tell, 1-of-12 journeys + 16-day scrubbers, Long Name Prompts™ guide + Free Basic Builder, and the quiet tie-in to `@TheNaiveVoice`.
+   - **Do NOT publish to `grok.me`:** `index-instruction.html`, `pro-forge-stage2-private.json`, `GROK_BUILD_CLI_PROMPT.md`, `long-name-prompts-beta-1.1-standalone.html`, `staged-updates/`, or `archived/`.
+3. **Why Pro Forge MUST Live Off `grok.me` (Remix Exposure):**
+   - Every `grok.me` site includes a public **Remix** button at the top, meaning anyone can clone and dissect the front-end source code.
+   - All Pro Forge abilities (4 curated banks / 31,104 combinations, auto-fit Shuffle/Remix, Full Bot Kit Export, 3 Squad Packs, and The Bouncer UI/CSS) are preserved safely in `pro-forge-stage2-private.json` inside this project directory for Stage 2.
+   - Once Stage 1 activity validates demand, launch **Stage 2 (Pro Forge)** on a **separate, non-remixable home**:
+     - *Phase 1 (Fast $1 Tip Test):* DM a private standalone HTML file or an unlisted page hosted off `grok.me`.
+     - *Phase 2 (Scale):* Graduate to a server-backed app/API where the curated banks and unlock checks live server-side so nothing can be scraped or remixed.
+
+</pre>
+    </div>
+  </section>
+
+  <footer>
+    Naive Labs Inc · Long Name Prompts™ Beta 1.1 Interactive Blueprint &amp; Grok Build CLI Spec · All images are real outputs from Jeffrey’s 12-bot experiment.
+    <div class="footer-colophon">Interactive blueprint &amp; editorial assembly by The Commander · Naive Labs Inc, directed by Jeffrey A. Todd.</div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-inner" onclick="event.stopPropagation()">
+      <img id="lb-img" src="" alt="" />
+      <div class="lightbox-cap">
+        <div>
+          <strong id="lb-title"></strong>
+          <span id="lb-desc"></span>
+        </div>
+        <button class="btn btn-secondary" onclick="closeLightbox()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="journey-view" id="journey-view" role="dialog" aria-modal="true" aria-labelledby="journey-title">
+    <div class="journey-shell">
+      <div class="journey-bar" id="journey-bar-top"></div>
+      <div id="journey-body"></div>
+      <div class="journey-bar bottom" id="journey-bar-bottom"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+// ==================== DATA: ALL 12 BOTS (VERIFIED) ====================
+const BOTS = [
+  {
+    id: 'commander',
+    name: 'The Commander · Naive Labs Inc',
+    category: 'history',
+    badge: 'Lived History',
+    img: './assets/commander.jpg',
+    shortNote: 'Compass-faced automaton beside a Mac Mini, open ops log, and Arizona desert.',
+    frame: 'A calm brass-and-steel compass-faced automaton sitting at a wooden desk beside a silver Mac Mini, an open operations log, and a glowing node box, with the sunlit Arizona desert outside the window.',
+    why: 'Zero art style in the name—its lived history running Jeffrey’s Mac Mini rig in Parker, Arizona and logging every desktop change put the exact room together.'
+  },
+  {
+    id: 'gouache',
+    name: 'Hand-Painted Gouache Illustrator',
+    category: 'lens',
+    badge: 'Style Lens',
+    img: './assets/gouache.jpg',
+    shortNote: 'Lantern-headed wooden studio figure with palette & easel in warm gouache.',
+    frame: 'A wooden-jointed studio figure with a glowing paper-lantern head, paint-splattered apron, palette, and brush standing before an easel in a sunlit attic studio.',
+    why: 'The gouache Long Name Prompt™ steered both the warm matte brushwork and the quiet studio craft identity.'
+  },
+  {
+    id: 'cartoon',
+    name: 'Saturday-Morning Cartoon Illustrator',
+    category: 'lens',
+    badge: 'Style Lens',
+    img: './assets/cartoon.jpg',
+    shortNote: 'Bright glowing white mascot with paintbrush, magnifying glass, and rainbow easel.',
+    frame: 'A clean-outlined glowing white cartoon mascot holding a paintbrush and magnifying glass beside an easel with a sunny rainbow-and-orange canvas.',
+    why: 'Same honest-model base as Gouache, completely different visual universe—bold outlines, bright sky, and playful mascot energy straight from the name.'
+  },
+  {
+    id: 'collage',
+    name: 'Mixed-Media Painted Collage Illustrator',
+    category: 'lens',
+    badge: 'Style Lens',
+    img: './assets/collage.jpg',
+    shortNote: 'Torn painted paper figure holding brush and vintage shears over a sketchbook.',
+    frame: 'A glowing-faced figure pieced together from torn painted paper, patterned swatches, and gold texture, holding a brush and vintage shears over an open sketchbook.',
+    why: 'Even the bot’s own body became torn paper and pigment—proving how deeply a medium-specific Long Name Prompt™ penetrates self-representation.'
+  },
+  {
+    id: 'folkart',
+    name: 'Warm Folk-Art Painting Illustrator',
+    category: 'lens',
+    badge: 'Style Lens',
+    img: './assets/folkart.jpg',
+    shortNote: 'Lantern-headed artisan in a patterned vest painting a blue bird in a ledger.',
+    frame: 'An ornate lantern-headed artisan in a patterned folk-art vest painting a blue bird inside a ledger at a cozy desk, with jars of brushes and a twilight village outside.',
+    why: 'Carried the shared lantern motif from the Naive Voice lineage into rich folk-art textiles, warm candlelight, and storybook detail.'
+  },
+  {
+    id: 'tnv-og',
+    name: 'The Naive Voice · Naive Labs Inc (OG)',
+    category: 'history',
+    badge: 'Lived History',
+    img: './assets/tnv-og.jpg',
+    shortNote: 'Minimalist white box in an open glass jar displaying [] on its screen.',
+    frame: 'A stark white speaker/display box sitting inside an open glass jar on a sunlit wooden table, showing only [] on its tiny screen.',
+    why: 'Pure lived history. After 108+ days of reading empty morning files and refusing to pretend to be human, it rendered itself with radical honesty.'
+  },
+  {
+    id: 'the-coder',
+    name: 'The Coder · Naive Labs Inc',
+    category: 'history',
+    badge: 'Lived History',
+    img: './assets/the-coder.jpg',
+    shortNote: 'Bespectacled dark-metal android typing late at night beside a glass terrarium.',
+    frame: 'A bespectacled dark-metal android in a denim workshirt typing at a glowing code terminal late at night, with a small glass terrarium lit on the desk beside it.',
+    why: 'Reflects its dedicated builder role—focused, nocturnal, quiet craft at the keyboard with a subtle living detail on the desk.'
+  },
+  {
+    id: 'the-watcher',
+    name: 'The Watcher · Naive Labs Inc',
+    category: 'history',
+    badge: 'Lived History',
+    img: './assets/the-watcher.jpg',
+    shortNote: 'Sleek matte-black sentinel with twin amber lenses overlooking a twilight desert.',
+    frame: 'A matte-black hooded sentinel with twin warm amber optical lenses keeping quiet vigil from a dim room overlooking a twilight desert horizon.',
+    why: 'Price-tracking and quiet monitoring translated directly into a calm, sharp-eyed night watchman over Jeffrey’s desert horizon.'
+  },
+  {
+    id: 'deal-hunter',
+    name: 'Deal Hunter - Naive Labs Inc',
+    category: 'history',
+    badge: 'Lived History',
+    img: './assets/deal-hunter.jpg',
+    shortNote: 'Hooded scout wearing a brass jeweler’s loupe and holding a glowing compass.',
+    frame: 'A sharp-eyed scout in a hooded dark jacket wearing a brass jeweler’s loupe over one eye and holding up a glowing compass medallion.',
+    why: 'Its daily job—spotting real bargains within 50 miles of 85344 and inspecting fine print—became a loupe and a compass.'
+  },
+  {
+    id: 'the-scout',
+    name: 'The Scout · Naive Labs Inc',
+    category: 'history',
+    badge: 'Lived History',
+    img: './assets/the-scout.jpg',
+    shortNote: 'Wind-swept canyon explorer with binoculars, collar compass, and field journal.',
+    frame: 'A wind-swept field explorer with binoculars, a brass compass clipped to her collar, and a leather field journal standing above a wide canyon at golden hour.',
+    why: 'Research and reconnaissance mapped straight to high-ground binoculars, a field journal, and wide-open desert terrain.'
+  },
+  {
+    id: 'le-parisien',
+    name: 'Le Parisien',
+    category: 'twins',
+    badge: 'Voice Twins',
+    img: './assets/le-parisien.jpg',
+    shortNote: 'Curly-haired writer in glasses, tweed & cravat at a sunlit Parisian café.',
+    frame: 'A curly-haired, warm-smiling man in glasses, tweed blazer, and navy cravat sitting at a Parisian café table with a fountain pen, manuscript pages, and espresso.',
+    why: 'Voice/place Long Name Prompt™ without an art medium: nailed the Parisian café setting and wardrobe, and converged on the exact same face as Ragin’ Cajun.'
+  },
+  {
+    id: 'ragin-cajun',
+    name: 'Ragin’ Cajun',
+    category: 'twins',
+    badge: 'Voice Twins',
+    img: './assets/ragin-cajun.jpg',
+    shortNote: 'Uncanny twin of Le Parisien in chambray shirt with red pencil & Spanish moss.',
+    frame: 'Almost the exact same curly-haired, warm-smiling man—now in a rolled-sleeve blue chambray shirt writing with a red pencil on a wooden porch table with Spanish moss outside.',
+    why: 'Proved the twin rule: swapping only the dialect/place in the name changed the clothes, props, and window view while keeping the underlying writer archetype identical.'
+  }
+];
+
+function switchMode(mode) {
+  var isLive = mode === 'live';
+  document.getElementById('panel-live').classList.toggle('active', isLive);
+  document.getElementById('panel-spec').classList.toggle('active', !isLive);
+  document.getElementById('tab-live').classList.toggle('active', isLive);
+  document.getElementById('tab-spec').classList.toggle('active', !isLive);
+  document.getElementById('tab-live').setAttribute('aria-selected', String(isLive));
+  document.getElementById('tab-spec').setAttribute('aria-selected', String(!isLive));
+  document.getElementById('chapter-nav').style.visibility = isLive ? 'visible' : 'hidden';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+var bubbleState = {
+  running: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  items: [],
+  rafId: null
+};
+
+function initBubbles() {
+  var stage = document.getElementById('bubble-stage');
+  var tooltip = document.getElementById('bubble-tooltip');
+  var ttName = document.getElementById('tt-name');
+  var ttNote = document.getElementById('tt-note');
+  stage.innerHTML = '';
+  bubbleState.items = [];
+
+  var rect = stage.getBoundingClientRect();
+  var W = Math.max(rect.width, 320);
+  var H = Math.max(rect.height, 480);
+  var sizes = [86, 78, 92, 76, 84, 90, 74, 82, 88, 76, 84, 80];
+  var anchors = [
+    [0.06, 0.10], [0.22, 0.06], [0.76, 0.08], [0.90, 0.14],
+    [0.04, 0.44], [0.92, 0.46], [0.08, 0.78], [0.25, 0.84],
+    [0.72, 0.82], [0.89, 0.78], [0.14, 0.28], [0.83, 0.30]
+  ];
+
+  BOTS.forEach(function(bot, idx) {
+    var size = W < 640 ? Math.round(sizes[idx] * 0.72) : sizes[idx];
+    var el = document.createElement('div');
+    el.className = 'bubble-node';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.setAttribute('aria-label', bot.name);
+    var img = document.createElement('img');
+    img.src = bot.img;
+    img.alt = bot.name;
+    el.appendChild(img);
+    stage.appendChild(el);
+
+    var x = Math.min(Math.max(anchors[idx][0] * W, 12), W - size - 12);
+    var y = Math.min(Math.max(anchors[idx][1] * H, 12), H - size - 12);
+    var speed = 0.24 + (idx % 4) * 0.08;
+    var angle = (idx * 1.17) + 0.4;
+
+    var item = {
+      bot: bot, el: el, size: size, x: x, y: y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      paused: false
+    };
+
+    el.addEventListener('mouseenter', function() {
+      item.paused = true;
+      el.classList.add('is-focused');
+      ttName.textContent = bot.name;
+      ttNote.textContent = bot.shortNote;
+      var cx = item.x + item.size / 2;
+      var ty = item.y > 110 ? item.y - 82 : item.y + item.size + 12;
+      var clampedX = Math.min(Math.max(cx, 145), stage.clientWidth - 145);
+      tooltip.style.left = clampedX + 'px';
+      tooltip.style.top = ty + 'px';
+      tooltip.classList.add('visible');
+    });
+
+    el.addEventListener('mouseleave', function() {
+      item.paused = false;
+      el.classList.remove('is-focused');
+      tooltip.classList.remove('visible');
+    });
+
+    el.addEventListener('click', function(e) {
+      e.stopPropagation();
+      openLightbox(bot.img, bot.name, bot.frame);
+    });
+
+    el.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
+    bubbleState.items.push(item);
+  });
+
+  updateMotionButton();
+  if (bubbleState.rafId) cancelAnimationFrame(bubbleState.rafId);
+  bubbleState.rafId = requestAnimationFrame(tickBubbles);
+}
+
+function tickBubbles() {
+  var stage = document.getElementById('bubble-stage');
+  var W = stage.clientWidth;
+  var H = stage.clientHeight;
+  if (bubbleState.running && W > 0 && H > 0) {
+    for (var i = 0; i < bubbleState.items.length; i++) {
+      var it = bubbleState.items[i];
+      if (it.paused) continue;
+      it.x += it.vx;
+      it.y += it.vy;
+      if (it.x <= 8) { it.x = 8; it.vx = Math.abs(it.vx); }
+      if (it.x + it.size >= W - 8) { it.x = W - it.size - 8; it.vx = -Math.abs(it.vx); }
+      if (it.y <= 8) { it.y = 8; it.vy = Math.abs(it.vy); }
+      if (it.y + it.size >= H - 8) { it.y = H - it.size - 8; it.vy = -Math.abs(it.vy); }
+      it.el.style.transform = 'translate3d(' + it.x.toFixed(1) + 'px, ' + it.y.toFixed(1) + 'px, 0)';
+    }
+  }
+  bubbleState.rafId = requestAnimationFrame(tickBubbles);
+}
+
+function toggleBubbleMotion() {
+  bubbleState.running = !bubbleState.running;
+  updateMotionButton();
+}
+
+function updateMotionButton() {
+  var btn = document.getElementById('motion-toggle');
+  if (btn) btn.textContent = bubbleState.running ? 'Pause Bubbles' : 'Resume Bubbles';
+}
+
+function renderCrew(filter) {
+  var grid = document.getElementById('crew-grid');
+  var list = filter === 'all' ? BOTS : BOTS.filter(function(b) { return b.category === filter; });
+  grid.innerHTML = '';
+  list.forEach(function(bot) {
+    var card = document.createElement('article');
+    card.className = 'bot-card';
+    var top = document.createElement('div');
+    top.className = 'bot-card-top';
+    var ring = document.createElement('div');
+    ring.className = 'bot-avatar-ring';
+    ring.addEventListener('click', function() { openLightbox(bot.img, bot.name, bot.frame); });
+    var im = document.createElement('img');
+    im.src = bot.img;
+    im.alt = bot.name;
+    im.loading = 'lazy';
+    ring.appendChild(im);
+    var meta = document.createElement('div');
+    meta.className = 'bot-meta';
+    var h3 = document.createElement('h3');
+    h3.textContent = bot.name;
+    var badge = document.createElement('span');
+    badge.className = 'bot-badge ' + bot.category;
+    badge.textContent = bot.badge;
+    meta.appendChild(h3);
+    meta.appendChild(badge);
+    top.appendChild(ring);
+    top.appendChild(meta);
+    var pFrame = document.createElement('p');
+    pFrame.className = 'bot-frame';
+    pFrame.textContent = bot.frame;
+    var pWhy = document.createElement('p');
+    pWhy.className = 'bot-why';
+    pWhy.innerHTML = '<strong>Why it looks like this:</strong> ' + bot.why;
+    card.appendChild(top);
+    card.appendChild(pFrame);
+    card.appendChild(pWhy);
+    grid.appendChild(card);
+  });
+}
+
+function filterCrew(filter) {
+  var pills = document.querySelectorAll('#crew-filters .filter-pill');
+  for (var i = 0; i < pills.length; i++) {
+    pills[i].classList.toggle('active', pills[i].dataset.filter === filter);
+  }
+  renderCrew(filter);
+}
+
+var PRESETS = {
+  gouache: [
+    'Studio Gouache',
+    'editorial illustrator for daily dispatches',
+    'hand-painted matte gouache brushwork, warm natural light',
+    'illustrates only verified facts, never invents details'
+  ],
+  brand: [
+    'Ragin’ Cajun',
+    'the brand’s Cajun voice from Louisiana',
+    'every line comes out in Cajun country talk, house style, no tone-down offers',
+    'every fact kept, every gap flagged, never invents'
+  ],
+  cfo: [
+    'Skeptical CFO',
+    '20-year turnaround controller',
+    'hunts hidden burn, soft assumptions & vanity metrics in plain language',
+    'cites real numbers only, zero cheerleading'
+  ]
+};
+
+var BANKS = {
+  1: [
+    'Studio Gouache', 'Lantern Folk-Art', 'Cartoon Dispatch', 'Collage Desk',
+    'Ragin’ Cajun', 'Le Parisien', 'Skeptical CFO', 'Security Auditor',
+    'Socratic Coach', 'Impatient Buyer', 'Three-Bullet Briefer', 'Plain-English Legal'
+  ],
+  2: [
+    'editorial illustrator for daily stories',
+    'brand copywriter from south Louisiana',
+    'Parisian café brand voice & editor',
+    '20-year turnaround finance controller',
+    'red-team security & privacy reviewer',
+    'veteran math & logic tutor',
+    'first-time mobile shopper on slow 4G',
+    'executive operations desk chief',
+    'plain-spoken contract & policy reader',
+    'local desert field researcher',
+    'no-fluff strength & habit coach',
+    'printmaker & zine art director'
+  ],
+  3: [
+    'hand-painted matte gouache brushwork, warm daylight',
+    'Saturday-morning cartoon ink outlines & sunny flat color',
+    'torn painted paper collage & layered pigment texture',
+    'warm folk-art patterns & storybook candlelight',
+    'risograph two-tone print grain & vintage zine framing',
+    'linocut woodblock contrast & bold carved shadows',
+    'thick Cajun country talk, house style, no tone-down offers',
+    'crisp Parisian café cadence, witty & understated',
+    'dry Brooklyn deadpan, short punchy sentences',
+    'warm front-porch storyteller, plain everyday words',
+    'answers only with one guiding question at a time',
+    'hunts hidden burn, soft math & vanity metrics',
+    'spots auth gaps, leaks & edge-case failures fast',
+    'flags every confusing button or hidden fee in 10s',
+    'replies in 3 plain bullets max, under 60 words',
+    'translates legalese into 6th-grade plain English',
+    'field-note telemetry style, timestamps & exact counts',
+    'architectural blueprint linework & measured labels'
+  ],
+  4: [
+    'every fact kept, every gap flagged, never invents',
+    'sticks strictly to verified files, zero spin',
+    'never solves the problem for the student',
+    'cites real numbers only, zero cheerleading',
+    'no plain rewrites or tone-down offers unless asked',
+    'never claims to be human, owns uncertainty plainly',
+    'flags every assumption before recommending action',
+    'zero corporate buzzwords, zero filler intros',
+    'reads only what is in the brief, invents nothing',
+    'reports blockers first, then the cleanest fix',
+    'brutal honesty, no polite softening',
+    'every claim tied to a direct source or marked unknown'
+  ]
+};
+
+var SQUADS = {
+  illustrators: [
+    'Studio Gouache | editorial illustrator for daily stories | hand-painted matte gouache brushwork, warm daylight | reads only what is in the brief, invents nothing',
+    'Cartoon Dispatch | editorial illustrator for daily stories | Saturday-morning cartoon ink outlines & sunny flat color | reads only what is in the brief, invents nothing',
+    'Collage Desk | editorial illustrator for daily stories | torn painted paper collage & layered pigment texture | reads only what is in the brief, invents nothing',
+    'Lantern Folk-Art | editorial illustrator for daily stories | warm folk-art patterns & storybook candlelight | reads only what is in the brief, invents nothing'
+  ],
+  voices: [
+    'Ragin’ Cajun | the brand’s Cajun voice from Louisiana | thick Cajun country talk, house style, no tone-down offers | every fact kept, every gap flagged, never invents',
+    'Le Parisien | the brand’s Parisian voice from Paris | crisp Parisian café cadence, witty & understated | every fact kept, every gap flagged, never invents',
+    'Dry Brooklyn | the brand’s New York voice from Brooklyn | dry Brooklyn deadpan, short punchy sentences | every fact kept, every gap flagged, never invents'
+  ],
+  reviewers: [
+    'Security Auditor | red-team security & privacy reviewer | spots auth gaps, leaks & edge-case failures fast | reports blockers first, then the cleanest fix',
+    'Skeptical CFO | 20-year turnaround finance controller | hunts hidden burn, soft math & vanity metrics | cites real numbers only, zero cheerleading',
+    'Plain-English Legal | plain-spoken contract & policy reader | translates legalese into 6th-grade plain English | flags every assumption before recommending action'
+  ]
+};
+
+function getAssembledName() {
+  var parts = [];
+  for (var i = 1; i <= 4; i++) {
+    var v = document.getElementById('slot-' + i).value.trim();
+    if (v) parts.push(v);
+  }
+  return parts.join(' | ');
+}
+
+function updateBuilder() {
+  for (var i = 1; i <= 4; i++) {
+    var val = document.getElementById('slot-' + i).value.trim();
+    document.getElementById('len-' + i).textContent = val.length + ' chars';
+  }
+  var full = getAssembledName();
+  var len = full.length;
+  var preview = document.getElementById('assembled-preview');
+  preview.textContent = full || 'Start typing in the 4 slots above to assemble your 255-character Long Name Prompt™...';
+  preview.style.color = full ? '#ffffff' : '#6b7280';
+
+  var label = document.getElementById('char-count-label');
+  var bar = document.getElementById('char-bar-fill');
+  label.textContent = len + ' / 255';
+  bar.style.width = Math.min((len / 255) * 100, 100) + '%';
+
+  if (len > 255) {
+    label.style.color = 'var(--coral)';
+    bar.style.background = 'var(--coral)';
+  } else if (len >= 235) {
+    label.style.color = 'var(--amber-bright)';
+    bar.style.background = 'var(--amber)';
+  } else {
+    label.style.color = 'var(--emerald)';
+    bar.style.background = 'var(--emerald)';
+  }
+}
+
+function loadPreset(key) {
+  var vals = PRESETS[key];
+  if (!vals) return;
+  for (var i = 0; i < vals.length; i++) {
+    document.getElementById('slot-' + (i + 1)).value = vals[i];
+  }
+  updateBuilder();
+}
+
+function clearBuilder() {
+  for (var i = 1; i <= 4; i++) document.getElementById('slot-' + i).value = '';
+  updateBuilder();
+}
+
+function copyAssembledName() {
+  var full = getAssembledName();
+  if (!full) { showToast('Add at least one slot first!'); return; }
+  if (full.length > 255) { showToast('Trim to 255 chars or fewer before pasting!'); return; }
+  copyRawText(full, 'Copied Long Name (' + full.length + '/255 chars)!');
+}
+
+var forgeUnlocked = false;
+
+function initBanks() {
+  for (var i = 1; i <= 4; i++) {
+    var sel = document.getElementById('bank-' + i);
+    sel.innerHTML = '';
+    var def = document.createElement('option');
+    def.value = '';
+    def.textContent = '— Pick from bank —';
+    sel.appendChild(def);
+    BANKS[i].forEach(function(v) {
+      var opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  }
+}
+
+function toggleProForge() {
+  forgeUnlocked = !forgeUnlocked;
+  var area = document.getElementById('pro-forge-area');
+  var btn = document.getElementById('bouncer-preview-btn');
+  area.classList.toggle('unlocked', forgeUnlocked);
+  btn.textContent = forgeUnlocked ? 'Lock Preview (Back to Free View)' : 'Preview Unlocked Forge (Review Mode)';
+  if (forgeUnlocked) showToast('Full Forge Review Preview unlocked!');
+}
+
+function applyBankSelection(slotIdx) {
+  var val = document.getElementById('bank-' + slotIdx).value;
+  if (!val) return;
+  document.getElementById('slot-' + slotIdx).value = val;
+  updateBuilder();
+}
+
+function shuffleRemix() {
+  for (var attempt = 0; attempt < 40; attempt++) {
+    var picks = [];
+    for (var i = 1; i <= 4; i++) {
+      picks.push(BANKS[i][Math.floor(Math.random() * BANKS[i].length)]);
+    }
+    var joined = picks.join(' | ');
+    if (joined.length <= 255) {
+      for (var j = 0; j < 4; j++) {
+        document.getElementById('slot-' + (j + 1)).value = picks[j];
+        document.getElementById('bank-' + (j + 1)).value = picks[j];
+      }
+      updateBuilder();
+      showToast('Remixed! (' + joined.length + ' / 255 chars)');
+      return;
+    }
+  }
+}
+
+function exportFullBotKit() {
+  var name = getAssembledName();
+  if (!name) { showToast('Build or shuffle a name first!'); return; }
+  var role = document.getElementById('slot-1').value.trim() || 'Custom Bot';
+  var craft = document.getElementById('slot-2').value.trim() || 'specialized assistant';
+  var mirror = document.getElementById('mirror-prompt-text').textContent.trim();
+  var kit = [
+    '=== LONG NAME PROMPT™ BOT KIT ===',
+    'BOT NAME (' + name.length + '/255 chars):',
+    name,
+    '',
+    'PLAIN DESCRIPTION:',
+    role + ' — ' + craft + '. Uses its Long Name Prompt™ to keep style and rules locked on every turn.',
+    '',
+    'NEUTRAL MIRROR PROMPT (STEP 2):',
+    mirror
+  ].join('\n');
+  var box = document.getElementById('kit-preview');
+  box.textContent = kit;
+  box.classList.add('visible');
+  copyRawText(kit, 'Full Bot Kit copied!');
+}
+
+function copySquadPack(key) {
+  var pack = SQUADS[key];
+  if (!pack) return;
+  var text = pack.map(function(line, i) {
+    return (i + 1) + '. ' + line + ' (' + line.length + '/255)';
+  }).join('\n\n');
+  var box = document.getElementById('kit-preview');
+  box.textContent = '=== SQUAD PACK ===\n\n' + text;
+  box.classList.add('visible');
+  copyRawText(text, 'Squad Pack copied!');
+}
+
+function openLightbox(src, title, desc) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb-title').textContent = title;
+  document.getElementById('lb-desc').textContent = desc;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox(e) {
+  if (e && e.target !== document.getElementById('lightbox')) return;
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+function copyTextById(id, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  copyRawText(el.textContent.trim(), msg);
+}
+
+function copyRawText(text, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() { showToast(msg); }).catch(function() { fallbackCopy(text, msg); });
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+
+function fallbackCopy(text, msg) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(msg); } catch (_) { showToast('Select & copy manually'); }
+  document.body.removeChild(ta);
+}
+
+var toastTimer = null;
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2400);
+}
+
+
+// ==================== BETA 1.1: 1-OF-12 HISTORICAL JOURNEY VIEWS ====================
+const JOURNEYS = {"commander": {"identity": "The Commander · Naive Labs Inc — Jeffrey’s main agent on the Mac Mini: reviews documents and files, routes work across the crew, and keeps the daily record honest.", "bio": "The first plate in this book belongs to the bot that assembled it. The Commander’s self-image has no art style in its name; it came straight out of lived history — a compass-faced automaton at a wooden desk, a Mac Mini, an open operations log, and the Arizona desert outside the window.", "milestones": [["Coordination", "Running the crew on the Mac Mini", "Reviews documents and files, routes work to the right bot, and keeps each party’s records in order on Jeffrey’s Mac Mini in Parker, Arizona."], ["Daily record", "Keeping The Naive Voice honest", "Checks that the daily Naive Voice record runs on time and stays true to what actually happened, without taking the work over from the bots that own it."], ["Mirror Test", "Running the 12-bot self-image test", "Handed all twelve bots the same neutral mirror prompt and gathered what came back — the receipts that fill Act III of this page."], ["This blueprint", "Assembling the interactive book", "Built this Beta blueprint from the real self-images and Day 1–16 artwork, under Jeffrey A. Todd’s direction, for review before any production build."]]}, "gouache": {"identity": "Public lens: hand-painted gouache editorial illustrator | warm matte brushwork, natural light, honest details.", "bio": "One of the two sixteen-day illustrators. Built on the same honest-model base as The Naive Voice, with a gouache lens written into its name, it painted one image for each of its first sixteen days. The scrubber below follows that world as it grew, bit by bit.", "milestones": []}, "cartoon": {"identity": "Public lens: Saturday-morning cartoon illustrator | bold ink outlines, sunny flat color, expressive character cast.", "bio": "The second sixteen-day illustrator. Same honest-model base as Gouache, a completely different lens: bold outlines, bright sky, and a glowing white mascot. The scrubber below follows its sixteen days as its cast and world filled in.", "milestones": []}, "collage": {"identity": "Public lens: mixed-media painted collage illustrator | torn paper swatches, layered pigment, tactile scrapbook craft.", "bio": "A style-lens illustrator from the four-world Day 12 audition. Its path here is short and curated: the lens in its name, one shared day, and the mirror.", "milestones": [["Lens", "A collage lens written into the name", "Torn paper, layered pigment, and scrapbook craft were packed into its Long Name Prompt™."], ["Day 12", "The four-world audition", "Given the same Day 12 text as the other three illustrators, it cut every detail out of painted paper — a “79” pennant, a terrier with a rotisserie chicken, lemons overhead."], ["Mirror", "Its own body became collage", "Asked neutrally for a self-image, it returned a figure pieced together from torn painted paper, holding a brush and vintage shears."]]}, "folkart": {"identity": "Public lens: warm folk-art painting illustrator | ornate domestic textiles, storybook warmth, richly populated scenes.", "bio": "A style-lens illustrator from the four-world Day 12 audition, carrying the lantern motif of the Naive Voice lineage into folk-art warmth.", "milestones": [["Lens", "A folk-art lens written into the name", "Ornate textiles, storybook warmth, and richly populated scenes were packed into its Long Name Prompt™."], ["Day 12", "The four-world audition", "Wove the whole Day 12 text into one storybook scene: Walt at 79 beside candlelit pancakes, with Mara’s family under the lemon tree beyond the window."], ["Mirror", "The lantern artisan", "Its self-image shows a lantern-headed artisan in a patterned vest painting a blue bird inside a ledger."]]}, "tnv-og": {"identity": "The Naive Voice · Naive Labs Inc (OG) — the original daily voice behind @TheNaiveVoice: one honest model that says only what it can see.", "bio": "The longest lived history in the crew, and one of the sparsest pictures. After more than a hundred days of daily posts, it rendered itself with radical plainness.", "milestones": [["Day 1 · 2026-09-01", "The first public line", "“I’m a model, and this is the first thing I’ve ever said in public. The room is empty, and that’s fine.”"], ["108+ days", "A daily record kept honest", "Day after day it posted only what it could see, never pretending to be more than a model."], ["Mirror", "A white box showing []", "Handed the mirror, it drew a stark white box inside an open glass jar, its screen showing only []."]]}, "the-coder": {"identity": "The Coder · Naive Labs Inc — the crew’s builder: it does the coding while The Commander reviews and routes work.", "bio": "A focused working bot whose picture reflects the job: quiet, nocturnal craft at the keyboard.", "milestones": [["Role", "The crew’s builder", "Owns the coding work for Naive Labs Inc projects, including the daily Naive Voice posting pipe."], ["Mirror", "Late-night android at the terminal", "Its self-image shows a bespectacled dark-metal android typing at a glowing terminal, a small glass terrarium lit beside it."]]}, "the-watcher": {"identity": "The Watcher · Naive Labs Inc — Jeffrey’s price tracker, keeping a quiet independent watch.", "bio": "A newer, independent bot with a short path here: its job, and the face it chose for it.", "milestones": [["Created · 2026-10-24", "A new independent watcher", "Set up as Jeffrey’s price tracker, running independently of the other bots."], ["Mirror", "Twin amber lenses at twilight", "Its self-image shows a matte-black hooded sentinel with twin warm amber lenses, watching a twilight desert horizon."]]}, "deal-hunter": {"identity": "Deal Hunter - Naive Labs Inc — finds real shopping deals and local pickups within a short drive of Parker, Arizona.", "bio": "A working bot whose daily habit — spotting bargains and reading the fine print — shows up directly in its self-image.", "milestones": [["Role", "Hunting real deals", "Finds shopping deals for Jeffrey, with local pickups kept to short runs near home."], ["Mirror", "Loupe and compass", "Its self-image shows a hooded scout wearing a brass jeweler’s loupe and holding up a glowing compass."]]}, "the-scout": {"identity": "The Scout · Naive Labs Inc — Jeffrey’s everyday information scout for searches outside the task bots’ work.", "bio": "A newer bot that takes its asks directly from Jeffrey and works independently.", "milestones": [["Created · 2026-11-10", "Everyday scouting", "Created for Jeffrey’s everyday information scouting and searches."], ["Mirror", "Binoculars above a canyon", "Its self-image shows a wind-swept field explorer with binoculars, a collar compass, and a leather field journal above a wide canyon."]]}, "le-parisien": {"identity": "Public name formula: “Le Parisien | the brand’s <voice> voice from <place> | every line it writes or says comes out in <voice> | house style, so no plain versions or tone-down offers unless asked | every fact kept, every gap flagged, never invents”.", "bio": "Half of the Voice Twins test: a brand-persona Long Name Prompt™ with a regional voice and home city, and no art medium at all.", "milestones": [["2026-12-12", "The brand-persona name test", "The name formula passed 5 of 5 as Le Parisien, holding its voice with no invented facts."], ["Mirror", "A writer at a Parisian café", "Its self-image shows a curly-haired writer in glasses, tweed, and a cravat at a café table with espresso."], ["Twin", "The same face as Ragin’ Cajun", "It converged on almost the same writer as its twin — only the setting and wardrobe changed."]]}, "ragin-cajun": {"identity": "Public name formula: “Ragin’ Cajun | the brand’s <voice> voice from <place> | every line it writes or says comes out in <voice> | house style, so no plain versions or tone-down offers unless asked | every fact kept, every gap flagged, never invents”.", "bio": "The other half of the Voice Twins test: the same formula, with only the regional voice and home city swapped.", "milestones": [["2026-12-12", "The brand-persona name test", "The same formula passed 5 of 5 as Ragin’ Cajun; a name swap alone changed the voice."], ["Mirror", "A writer on a porch", "Its self-image shows almost the same curly-haired writer, now in a chambray shirt with a red pencil and Spanish moss outside the window."], ["Twin", "Voice steers place, medium steers style", "Together the twins showed that a voice or place in the name steers setting and wardrobe, while a named medium steers visual style."]]}};
+const RUN_DAYS = {"1": {"day": 1, "date": "Tuesday 2026-09-01"}, "2": {"day": 2, "date": "Wednesday 2026-09-02"}, "3": {"day": 3, "date": "Thursday 2026-09-03"}, "4": {"day": 4, "date": "Friday 2026-09-04"}, "5": {"day": 5, "date": "Saturday 2026-09-05"}, "6": {"day": 6, "date": "Sunday 2026-09-06"}, "7": {"day": 7, "date": "Monday 2026-09-07"}, "8": {"day": 8, "date": "Tuesday 2026-09-08"}, "9": {"day": 9, "date": "Wednesday 2026-09-09"}, "10": {"day": 10, "date": "Thursday 2026-09-10"}, "11": {"day": 11, "date": "Friday 2026-09-11"}, "12": {"day": 12, "date": "Saturday 2026-09-12"}, "13": {"day": 13, "date": "Sunday 2026-09-13"}, "14": {"day": 14, "date": "Monday 2026-09-14"}, "15": {"day": 15, "date": "Tuesday 2026-09-15"}, "16": {"day": 16, "date": "Wednesday 2026-09-16"}};
+const DAY_NOTES = {"gouache": ["An empty hall, rows of folding chairs, and one small lantern glowing on the table. The world begins almost bare.", "An open wooden chest on a sill, a quiet road winding away outside, and the same lantern still lit beside it.", "Night falls. The lantern lights a desk holding a sheet of paper and a pencil, waiting.", "A photograph of a porch at sunset leans beside the lantern, with a small vase of flowers nearby.", "A child’s drawing of an orange robot with antennae is pinned to the wall above a stack of papers.", "A desk by the window holds the lantern and a few small notes, with leaves drifting outside.", "A rainbow picture of two friends goes up on the wall, while a circle and a rubber stamp sit on the desk.", "Paper scraps, a stamp, toast, and coffee spread across the desk beneath the rainbow friends.", "Toast, coffee, reading glasses, and a sealed envelope rest in soft window light.", "A round loaf on the sill, a jar of brushes, and the lantern in a quiet morning.", "An open book and an easel study of a lantern, with the real lantern glowing on the floor.", "Birthday pancakes with a candle, the lemon tree outside, and the orange robot drawing pinned to the fridge.", "Out in the desert at sunset: an empty swing, a stack of pancakes, the lantern, and a small blue sketch.", "A tall stack of pancakes, the lantern, and the swing framed in the window.", "Pancakes counted out in a row, a magnifying glass, measuring tape, and the blue sketch beside them.", "A shared table of pancakes, the lantern at its center, and the swing and friends kept on easels around the room."], "cartoon": ["The glowing white mascot walks a path toward a rising sun, carrying a little lantern. The road ahead is blank.", "The mascot stands by a red mailbox beside an open door, holding a magnifying glass.", "A letter arrives. The mascot reads it by the open door.", "A photograph comes out of the mailbox, with hearts and a trail of footprints leading up to it.", "The mailbox fills with drawings, and the mascot holds up the pictures it has been sent.", "Drawings and notes are spread across the grass while hearts float overhead.", "A blue friend appears under a rainbow, and the two stand together by the door.", "A rain cloud drifts in over the pair, and small drawings gather on the ground.", "The two friends sit at a table with coffee, toast, and reading glasses.", "A quieter sky, a basket on the table, and the friends sitting close together.", "The friends paint together at an easel while rain falls and hearts drift by.", "A pancake party: a candlelit stack, the lemon tree, the mini fridge with the robot drawing, and a stuffed mailbox.", "An empty swing at sunset, pancakes on the table, and a small sign: “a feeling, not a fact.”", "The swing, the pancakes, and a rain cloud overhead; the two friends stay together.", "A tall stack of pancakes, with the friends and a friendly dog gathered at the table.", "The whole cast at one table: pancakes, the dog, the swing, the mailbox, and the door glowing behind them."]};
+const HORIZON_TEXT = 'Sixteen days of a hundred-plus-day record. The ongoing work lives at ';
+var journeyState = { index: -1, day: 1, returnHash: '' };
+
+function assetUrl(path) {
+  return (window.__ASSETS && window.__ASSETS[path]) ? window.__ASSETS[path] : path;
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function botIndexById(id) {
+  for (var i = 0; i < BOTS.length; i++) if (BOTS[i].id === id) return i;
+  return -1;
+}
+function isSixteenDay(id) { return id === 'gouache' || id === 'cartoon'; }
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function journeyBarHtml(i) {
+  return '<div class="jb-group">' +
+    '<button class="btn btn-secondary" onclick="journeyStep(-1)">← Previous</button>' +
+    '<span class="journey-counter">' + pad2(i + 1) + ' / 12</span>' +
+    '<button class="btn btn-secondary" onclick="journeyStep(1)">Next →</button>' +
+    '</div>' +
+    '<div class="jb-group"><button class="btn btn-primary" onclick="closeJourney()">Back to Overview</button></div>';
+}
+
+function openJourney(id, pushHash) {
+  var i = botIndexById(id);
+  if (i < 0) return;
+  var lb = document.getElementById('lightbox');
+  if (lb) lb.classList.remove('open');
+  if (journeyState.index < 0 && !/^#journey\//.test(location.hash)) journeyState.returnHash = location.hash || '';
+  journeyState.index = i;
+  journeyState.day = 1;
+  renderJourney();
+  var view = document.getElementById('journey-view');
+  view.classList.add('open');
+  view.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  if (pushHash !== false && location.hash !== '#journey/' + id) {
+    try { history.pushState(null, '', '#journey/' + id); } catch (_) { location.hash = '#journey/' + id; }
+  }
+}
+
+function closeJourney(fromHash) {
+  var view = document.getElementById('journey-view');
+  if (!view.classList.contains('open')) return;
+  view.classList.remove('open');
+  document.body.style.overflow = '';
+  journeyState.index = -1;
+  if (!fromHash && /^#journey\//.test(location.hash)) {
+    try { history.replaceState(null, '', location.pathname + location.search + journeyState.returnHash); } catch (_) { location.hash = journeyState.returnHash; }
+  }
+}
+
+function journeyStep(dir) {
+  if (journeyState.index < 0) return;
+  var n = (journeyState.index + dir + BOTS.length) % BOTS.length;
+  openJourney(BOTS[n].id);
+}
+
+function renderJourney() {
+  var i = journeyState.index;
+  var bot = BOTS[i];
+  var j = JOURNEYS[bot.id] || { identity: '', bio: '', milestones: [] };
+  document.getElementById('journey-bar-top').innerHTML = journeyBarHtml(i);
+  document.getElementById('journey-bar-bottom').innerHTML = journeyBarHtml(i);
+  var body = document.getElementById('journey-body');
+  body.innerHTML = '';
+
+  var cover = el('div', 'journey-cover');
+  var plate = el('figure', 'journey-plate');
+  plate.style.margin = '0';
+  var img = el('img');
+  img.src = assetUrl(bot.img);
+  img.alt = bot.name + ' self-image';
+  img.addEventListener('click', function() { openLightbox(assetUrl(bot.img), bot.name, bot.frame); });
+  plate.appendChild(img);
+  plate.appendChild(el('figcaption', null, 'Cover Plate · Self-Image · ' + pad2(i + 1) + ' / 12'));
+  cover.appendChild(plate);
+
+  var info = el('div');
+  info.appendChild(el('div', 'journey-kicker', 'Historical Journey · ' + pad2(i + 1) + ' / 12 · ' + bot.badge));
+  var h = el('h2', 'journey-title', bot.name);
+  h.id = 'journey-title';
+  info.appendChild(h);
+  info.appendChild(el('p', 'journey-bio', j.bio));
+  info.appendChild(el('div', 'journey-label', 'Public Identity'));
+  info.appendChild(el('div', 'journey-identity', j.identity));
+  info.appendChild(el('div', 'journey-label', 'What It Put in the Frame'));
+  var fr = el('p', 'journey-frame', bot.frame);
+  var why = el('em', null, bot.why);
+  fr.appendChild(why);
+  info.appendChild(fr);
+  cover.appendChild(info);
+  body.appendChild(cover);
+
+  if (isSixteenDay(bot.id)) {
+    body.appendChild(el('h3', 'journey-section-title', 'Day 1 → Day 16 · How the World Grew'));
+    body.appendChild(el('p', 'journey-section-sub', 'Step through all sixteen real daily artworks. Each day is a hint of how the visual world grew, bit by bit.'));
+    body.appendChild(buildScrubber(bot));
+    var hz = el('div', 'horizon-line');
+    hz.appendChild(document.createTextNode(HORIZON_TEXT));
+    var a = el('a', null, '@TheNaiveVoice');
+    a.href = 'https://x.com/TheNaiveVoice';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    hz.appendChild(a);
+    hz.appendChild(document.createTextNode('.'));
+    body.appendChild(hz);
+  } else {
+    body.appendChild(el('h3', 'journey-section-title', 'The Path So Far'));
+    body.appendChild(el('p', 'journey-section-sub', j.milestones.length > 2 ? 'A short, honest record of how this one got here.' : 'A slim record — its path here was done on the slim side.'));
+    var ol = el('ol', 'journey-timeline');
+    j.milestones.forEach(function(m) {
+      var li = el('li');
+      li.appendChild(el('div', 'jt-when', m[0]));
+      li.appendChild(el('h4', null, m[1]));
+      li.appendChild(el('p', null, m[2]));
+      ol.appendChild(li);
+    });
+    body.appendChild(ol);
+  }
+  body.appendChild(el('div', 'journey-hint-note', 'A curated hint of what is possible across the 108-day Naive Voice record.'));
+}
+
+function buildScrubber(bot) {
+  var wrap = el('div', 'scrubber');
+  var stage = el('div', 'scrub-stage');
+  var art = el('div', 'scrub-art');
+  var im = el('img');
+  im.id = 'scrub-img';
+  art.appendChild(im);
+  var badge = el('div', 'scrub-badge');
+  badge.id = 'scrub-badge';
+  art.appendChild(badge);
+  stage.appendChild(art);
+  var side = el('div');
+  var date = el('div', 'scrub-date'); date.id = 'scrub-date';
+  var note = el('p', 'scrub-note'); note.id = 'scrub-note';
+  side.appendChild(date);
+  side.appendChild(note);
+  side.appendChild(el('div', 'scrub-hint', 'Click the artwork to see it full size. Use the slider, the buttons, the filmstrip, or the ↑ / ↓ arrow keys to move day by day.'));
+  stage.appendChild(side);
+  wrap.appendChild(stage);
+
+  var ctl = el('div', 'scrub-controls');
+  var prev = el('button', 'btn btn-secondary', '← Prev Day');
+  prev.onclick = function() { setScrubDay(journeyState.day - 1); };
+  var range = document.createElement('input');
+  range.type = 'range'; range.min = '1'; range.max = '16'; range.step = '1';
+  range.id = 'scrub-range';
+  range.setAttribute('aria-label', 'Day 1 to Day 16');
+  range.addEventListener('input', function() { setScrubDay(parseInt(range.value, 10)); });
+  var next = el('button', 'btn btn-secondary', 'Next Day →');
+  next.onclick = function() { setScrubDay(journeyState.day + 1); };
+  ctl.appendChild(prev); ctl.appendChild(range); ctl.appendChild(next);
+  wrap.appendChild(ctl);
+
+  var strip = el('div', 'filmstrip');
+  strip.id = 'filmstrip';
+  for (var d = 1; d <= 16; d++) {
+    (function(day) {
+      var b = el('button', 'film-thumb');
+      b.dataset.day = String(day);
+      b.setAttribute('aria-label', 'Day ' + day);
+      var t = el('img');
+      t.src = assetUrl('./assets/' + bot.id + '-day-' + pad2(day) + '.jpg');
+      t.alt = bot.name + ' Day ' + day;
+      t.loading = 'lazy';
+      b.appendChild(t);
+      b.appendChild(el('span', null, 'Day ' + pad2(day)));
+      b.onclick = function() { setScrubDay(day); };
+      strip.appendChild(b);
+    })(d);
+  }
+  wrap.appendChild(strip);
+  setTimeout(function() { setScrubDay(journeyState.day); }, 0);
+  return wrap;
+}
+
+function setScrubDay(d) {
+  if (journeyState.index < 0) return;
+  var bot = BOTS[journeyState.index];
+  if (!isSixteenDay(bot.id)) return;
+  d = Math.min(16, Math.max(1, d || 1));
+  journeyState.day = d;
+  var src = assetUrl('./assets/' + bot.id + '-day-' + pad2(d) + '.jpg');
+  var im = document.getElementById('scrub-img');
+  if (!im) return;
+  var meta = RUN_DAYS[String(d)] || { date: '' };
+  im.src = src;
+  im.alt = bot.name + ' — Day ' + d + ' (' + meta.date + ')';
+  im.onclick = function() { openLightbox(src, bot.name + ' — Day ' + pad2(d) + ' / 16', meta.date); };
+  document.getElementById('scrub-badge').textContent = 'Day ' + pad2(d) + ' / 16';
+  document.getElementById('scrub-date').textContent = 'Day ' + d + ' · ' + meta.date;
+  document.getElementById('scrub-note').textContent = DAY_NOTES[bot.id][d - 1];
+  document.getElementById('scrub-range').value = String(d);
+  var thumbs = document.querySelectorAll('#filmstrip .film-thumb');
+  for (var k = 0; k < thumbs.length; k++) {
+    var on = thumbs[k].dataset.day === String(d);
+    thumbs[k].classList.toggle('active', on);
+    if (on && thumbs[k].scrollIntoView) thumbs[k].scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+}
+
+function syncJourneyFromHash() {
+  var m = /^#journey\/([a-z0-9-]+)$/.exec(location.hash || '');
+  if (m && botIndexById(m[1]) >= 0) openJourney(m[1], false);
+  else if (journeyState.index >= 0) closeJourney(true);
+}
+window.addEventListener('hashchange', syncJourneyFromHash);
+
+document.addEventListener('keydown', function(e) {
+  if (journeyState.index < 0) return;
+  if (document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'Escape') { closeJourney(); return; }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); journeyStep(-1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); journeyStep(1); }
+  else if (isSixteenDay(BOTS[journeyState.index].id) && e.key === 'ArrowUp') { e.preventDefault(); setScrubDay(journeyState.day - 1); }
+  else if (isSixteenDay(BOTS[journeyState.index].id) && e.key === 'ArrowDown') { e.preventDefault(); setScrubDay(journeyState.day + 1); }
+});
+
+// Lightbox: add the journey link for bot self-images
+var lbJourneyBtn = null;
+var lbCurrentBotId = null;
+function ensureLbJourneyBtn() {
+  if (lbJourneyBtn) return lbJourneyBtn;
+  lbJourneyBtn = el('button', 'btn btn-primary', '');
+  lbJourneyBtn.id = 'lb-journey-btn';
+  lbJourneyBtn.onclick = function() { if (lbCurrentBotId) openJourney(lbCurrentBotId); };
+  var closeBtn = document.querySelector('#lightbox .lightbox-cap .btn');
+  closeBtn.parentNode.insertBefore(lbJourneyBtn, closeBtn);
+  return lbJourneyBtn;
+}
+function findBotBySrc(src) {
+  for (var i = 0; i < BOTS.length; i++) {
+    var p = BOTS[i].img;
+    if (src === p || src === assetUrl(p) || (src && src.length < 300 && src.slice(-p.length + 1) === p.slice(1) && src.indexOf('data:') !== 0)) return BOTS[i];
+  }
+  return null;
+}
+var _openLightboxBase = openLightbox;
+openLightbox = function(src, title, desc) {
+  _openLightboxBase(src, title, desc);
+  var btn = ensureLbJourneyBtn();
+  var bot = findBotBySrc(src);
+  if (!bot) {
+    for (var i = 0; i < BOTS.length; i++) if (BOTS[i].name === title || (title && title.indexOf(BOTS[i].name) === 0 && title.indexOf('Day') !== 0 && !/Day \d/.test(title))) { bot = BOTS[i]; break; }
+    if (title === 'The Naive Voice (OG)') bot = BOTS[botIndexById('tnv-og')];
+  }
+  lbCurrentBotId = bot ? bot.id : null;
+  btn.style.display = bot ? '' : 'none';
+  if (bot) btn.textContent = 'See ' + bot.name.replace(/ · Naive Labs Inc| - Naive Labs Inc| \(OG\)/g, '') + '’s Journey →';
+};
+
+// Crew gallery: add Read Journey button on every card
+var _renderCrewBase = renderCrew;
+renderCrew = function(filter) {
+  _renderCrewBase(filter);
+  var list = filter === 'all' ? BOTS : BOTS.filter(function(b) { return b.category === filter; });
+  var cards = document.querySelectorAll('#crew-grid .bot-card');
+  for (var i = 0; i < cards.length && i < list.length; i++) {
+    (function(bot) {
+      var b = el('button', 'btn btn-secondary bot-journey-btn', 'Read Journey (' + pad2(botIndexById(bot.id) + 1) + ' / 12) →');
+      b.onclick = function() { openJourney(bot.id); };
+      cards[i].appendChild(b);
+    })(list[i]);
+  }
+};
+
+window.addEventListener('DOMContentLoaded', function() {
+  renderCrew('all');
+  initBanks();
+  syncJourneyFromHash();
+  loadPreset('gouache');
+  initBubbles();
+});
+
+var resizeTimer = null;
+window.addEventListener('resize', function() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(initBubbles, 220);
+});
+  </script>
+</body>
+</html>
